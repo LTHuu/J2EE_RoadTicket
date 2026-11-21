@@ -14,6 +14,7 @@ import backend.backend.dto.UBCom.UBComUpdateDTO;
 import backend.backend.entity.BusCompany;
 import backend.backend.entity.User;
 import backend.backend.entity.User_BusCom;
+import backend.backend.enums.UserRole;
 import backend.backend.mapper.UBComMapper;
 import backend.backend.repository.BusCompanyRepository;
 import backend.backend.repository.UBComRepository;
@@ -63,6 +64,7 @@ public class UBComService {
 
     public UBComDTO add(UBComAddDTO dto) {
         User user = findUser(dto.getUserId());
+        ensureStaffRole(user);
         BusCompany busCompany = findBusCompany(dto.getBusCompanyId());
         ensureUnique(user.getId(), busCompany.getId(), null);
 
@@ -79,6 +81,7 @@ public class UBComService {
     public UBComDTO update(Long id, UBComUpdateDTO dto) {
         User_BusCom entity = findById(id);
         User user = findUser(dto.getUserId());
+        ensureStaffRole(user);
         BusCompany busCompany = findBusCompany(dto.getBusCompanyId());
         ensureUnique(user.getId(), busCompany.getId(), id);
 
@@ -110,6 +113,13 @@ public class UBComService {
         return busCompanyRepository.findById(busCompanyId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
                         "Không tìm thấy công ty xe"));
+    }
+
+    private void ensureStaffRole(User user) {
+        if (user.getRole() != UserRole.STAFF) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Chỉ người dùng có vai trò STAFF mới được phân công");
+        }
     }
 
     private void ensureUnique(Long userId, Long busCompanyId, Long currentId) {

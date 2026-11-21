@@ -125,6 +125,8 @@ export const roleConfig = {
         { label: "Tổng quan", path: "/admin" },
         { label: "Người dùng", path: "/admin/users" },
         { label: "Nhà xe", path: "/admin/companies" },
+        { label: "Chuyến đi", path: "/admin/trips" },
+        { label: "Phương tiện", path: "/admin/vehicles" },
         { label: "Vé", path: "/admin/tickets" },
       ],
       showLogin: false,
