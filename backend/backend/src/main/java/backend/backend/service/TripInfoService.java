@@ -1,5 +1,6 @@
 package backend.backend.service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
@@ -7,6 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import backend.backend.dto.ComboboxResponse;
 import backend.backend.dto.trip.TripCreateDTO;
 import backend.backend.dto.trip.TripDTO;
 import backend.backend.dto.trip.TripSearchDTO;
@@ -97,6 +99,16 @@ public class TripInfoService {
         trip.setTicketPrice(dto.getTicketPrice());
         trip.setStatus(dto.getStatus());
         return tripInfoMapper.toDTO(tripInfoRepository.save(trip));
+    }
+
+    public List<ComboboxResponse> getAvailableTrips() {
+        return tripInfoRepository.findAvailableTrips(LocalDateTime.now())
+                .stream()
+                .map(trip -> new ComboboxResponse(
+                        trip.getId().toString(),
+                        trip.getRoute().getId() + " - " + trip.getDepartureTime()
+                ))
+                .toList();
     }
 
     public void deleteTrip(Long id) {

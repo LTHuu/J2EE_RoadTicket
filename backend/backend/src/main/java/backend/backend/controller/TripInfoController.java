@@ -11,6 +11,7 @@ import backend.backend.dto.trip.TripDTO;
 import backend.backend.dto.trip.TripSearchDTO;
 import backend.backend.dto.trip.TripUpdateDTO;
 import backend.backend.service.TripInfoService;
+import backend.backend.dto.ComboboxResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
@@ -61,5 +62,10 @@ public class TripInfoController {
     public ResponseEntity<Void> deleteTrip(@PathVariable Long id) {
         tripInfoService.deleteTrip(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/available")
+    public ResponseEntity<List<ComboboxResponse>> getAvailableTrips() {
+        return ResponseEntity.ok(tripInfoService.getAvailableTrips());
     }
 }

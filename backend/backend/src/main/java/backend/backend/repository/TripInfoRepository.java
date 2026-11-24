@@ -41,4 +41,13 @@ public interface TripInfoRepository extends JpaRepository<TripInfo, Long> {
             @Param("departureTo") LocalDateTime departureTo,
             @Param("arrivalFrom") LocalDateTime arrivalFrom,
             @Param("arrivalTo") LocalDateTime arrivalTo);
+
+     @Query("""
+               SELECT t FROM TripInfo t
+               WHERE t.status IN ('SCHEDULED', 'BOARDING')
+               AND t.departureTime > :now
+               AND t.vehicle.active = true
+               AND t.route.active = true
+               """)
+               List<TripInfo> findAvailableTrips(LocalDateTime now);
 }

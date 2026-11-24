@@ -1,6 +1,7 @@
 package backend.backend.repository;
 
 import java.util.List;
+import java.util.Collection;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -38,4 +39,10 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
             @Param("ticketCode") String ticketCode,
             @Param("pickupLocation") String pickupLocation,
             @Param("dropoffLocation") String dropoffLocation);
+
+     boolean existsByTripIdAndSeatIdAndStatusIn(
+          Long tripId,
+          Long seatId,
+          Collection<TicketStatus> statuses
+     );
 }

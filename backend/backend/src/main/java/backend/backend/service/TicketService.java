@@ -1,6 +1,8 @@
 package backend.backend.service;
 
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -16,6 +18,9 @@ import backend.backend.entity.Passenger;
 import backend.backend.entity.Seat;
 import backend.backend.entity.Ticket;
 import backend.backend.entity.TripInfo;
+import backend.backend.enums.BookingStatus;
+import backend.backend.enums.TicketStatus;
+import backend.backend.enums.TripStatus;
 import backend.backend.mapper.TicketMapper;
 import backend.backend.repository.BookingRepository;
 import backend.backend.repository.PassengerRepository;
@@ -80,13 +85,25 @@ public class TicketService {
                 .toList();
     }
 
+    @Transactional
     public TicketDTO createTicket(TicketCreateDTO dto) {
+
         Ticket ticket = ticketMapper.toEntity(dto);
         assignReferences(ticket, dto.getBookingId(), dto.getTripId(), dto.getSeatId(), dto.getPassengerId());
         if (dto.getStatus() != null) {
             ticket.setStatus(dto.getStatus());
         }
-        return ticketMapper.toDTO(ticketRepository.save(ticket));
+        
+        Ticket savedTicket = ticketRepository.save(ticket);
+
+        Booking booking = ticket.getBooking();
+
+        booking.setTotalAmount(
+                booking.getTotalAmount().add(savedTicket.getPrice())
+        );
+
+
+        return ticketMapper.toDTO(savedTicket);
     }
 
     public TicketDTO updateTicket(Long id, TicketUpdateDTO dto) {
@@ -105,18 +122,85 @@ public class TicketService {
 
     private void assignReferences(Ticket ticket, Long bookingId, Long tripId, Long seatId, Long passengerId) {
         Booking booking = bookingRepository.findById(bookingId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Booking not found"));
-        TripInfo trip = tripInfoRepository.findById(tripId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Trip not found"));
-        Seat seat = seatRepository.findById(seatId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Seat not found"));
-        Passenger passenger = passengerRepository.findById(passengerId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Passenger not found"));
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Booking not found"
+                ));
 
-        if (!seat.getVehicle().getId().equals(trip.getVehicle().getId())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Seat does not belong to the trip vehicle");
+        if (booking.getStatus() != BookingStatus.PENDING) {
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST, "Booking is not pending"
+            );
         }
 
+        if (booking.getExpiresAt() != null &&
+            !booking.getExpiresAt().isAfter(LocalDateTime.now())) {
+
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST, "Booking has expired"
+            );
+        }
+
+        TripInfo trip = tripInfoRepository.findById(tripId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Trip not found"
+                ));
+
+        if (!trip.getStatus().equals(TripStatus.SCHEDULED) &&
+            !trip.getStatus().equals(TripStatus.BOARDING)) {
+
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST, "Trip is not available"
+            );
+        }
+
+        if (!trip.getDepartureTime().isAfter(LocalDateTime.now())) {
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST, "Trip has already departed"
+            );
+        }
+
+        Seat seat = seatRepository.findByIdWithLock(seatId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Seat not found"
+                ));
+
+        if (!seat.getActive()) {
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST, "Seat is inactive"
+            );
+        }
+
+        Passenger passenger = passengerRepository.findById(passengerId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Passenger not found"
+                ));
+
+        if (!seat.getVehicle().getId().equals(trip.getVehicle().getId())) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Seat does not belong to the trip vehicle"
+            );
+        }
+
+        boolean occupied = ticketRepository
+            .existsByTripIdAndSeatIdAndStatusIn(
+                trip.getId(),
+                seat.getId(),
+                List.of(
+                    TicketStatus.RESERVED,
+                    TicketStatus.CONFIRMED
+                )
+            );
+
+        if (occupied) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT, "Seat is already booked"
+            );
+        }
+
+        ticket.setTicketCode(UUID.randomUUID().toString());
+        ticket.setPrice(trip.getTicketPrice());
+        ticket.setStatus(TicketStatus.RESERVED);
         ticket.setBooking(booking);
         ticket.setTrip(trip);
         ticket.setSeat(seat);
