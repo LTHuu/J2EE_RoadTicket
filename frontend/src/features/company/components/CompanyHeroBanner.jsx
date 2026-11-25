@@ -114,15 +114,19 @@ export default function CompanyHeroBanner({ company, canEdit, onOpenEdit }) {
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', flexShrink: 0 }}>
-            {(canEdit || company.code === 'FUTA') && (
-              <button
-                type="button"
-                className="btn-roadticket-blue"
-                onClick={() => navigate('/company/tickets')}
-              >
-                Điều hành chuyến & Phân vé
-              </button>
-            )}
+            <button
+              type="button"
+              className="btn-roadticket-blue"
+              onClick={() =>
+                navigate(
+                  `/company/tickets?companyId=${company.id}&companyName=${encodeURIComponent(
+                    company.name
+                  )}`
+                )
+              }
+            >
+              Điều hành chuyến & Phân vé
+            </button>
 
             {canEdit && (
               <button

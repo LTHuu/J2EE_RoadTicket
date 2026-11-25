@@ -1,12 +1,16 @@
 package backend.backend.service;
 
 import backend.backend.entity.BusCompany;
+import backend.backend.entity.Route;
+import backend.backend.entity.TripInfo;
 import backend.backend.repository.BusCompanyRepository;
+import backend.backend.repository.TripRepository;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
-import java.util.Optional;
+import java.time.Duration;
+import java.math.BigDecimal;
+import java.util.*;
 
 @Service
 public class BusCompanyService {
@@ -14,12 +18,57 @@ public class BusCompanyService {
     @Autowired
     private BusCompanyRepository busCompanyRepository;
 
+    @Autowired
+    private TripRepository tripRepository;
+
     public List<BusCompany> getAllBusCompanies() {
         return busCompanyRepository.findAll();
     }
 
     public Optional<BusCompany> getBusCompanyById(Long id) {
         return busCompanyRepository.findById(id);
+    }
+
+    // Tổng hợp các tuyến đường khai thác từ bảng trips của nhà xe
+    public List<Map<String, Object>> getOperatingRoutesByCompanyId(Long companyId) {
+        List<TripInfo> companyTrips = tripRepository.findAllByCompanyId(companyId);
+        Map<Long, Map<String, Object>> routeMap = new LinkedHashMap<>();
+
+        for (TripInfo trip : companyTrips) {
+            Route r = trip.getRoute();
+            if (r == null) continue;
+
+            if (!routeMap.containsKey(r.getId())) {
+                Long durationMinutes = null;
+                if (trip.getDepartureTime() != null && trip.getArrivalTime() != null) {
+                    durationMinutes = Duration.between(trip.getDepartureTime(), trip.getArrivalTime()).toMinutes();
+                }
+
+                Map<String, Object> item = new HashMap<>();
+                item.put("id", r.getId());
+                item.put("routeId", r.getId());
+                item.put("departureLocation", r.getDepartureLocation());
+                item.put("arrivalLocation", r.getArrivalLocation());
+                item.put("distanceKm", r.getDistanceKm());
+                item.put("durationMinutes", durationMinutes);
+                item.put("estimatedDuration", durationMinutes);
+                item.put("ticketPrice", trip.getTicketPrice());
+                item.put("minPrice", trip.getTicketPrice());
+                item.put("tripCount", 1);
+                routeMap.put(r.getId(), item);
+            } else {
+                Map<String, Object> existing = routeMap.get(r.getId());
+                existing.put("tripCount", (int) existing.get("tripCount") + 1);
+
+                BigDecimal currentMin = (BigDecimal) existing.get("minPrice");
+                if (trip.getTicketPrice() != null && (currentMin == null || trip.getTicketPrice().compareTo(currentMin) < 0)) {
+                    existing.put("minPrice", trip.getTicketPrice());
+                    existing.put("ticketPrice", trip.getTicketPrice());
+                }
+            }
+        }
+
+        return new ArrayList<>(routeMap.values());
     }
 
     public BusCompany createBusCompany(BusCompany busCompany) {

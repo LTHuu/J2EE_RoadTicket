@@ -20,4 +20,7 @@ public interface TripRepository extends JpaRepository<TripInfo, Long> {
             ORDER BY t.departure_time ASC
             """, nativeQuery = true)
     List<TripInfo> findByCompanyIdAndDate(@Param("companyId") Long companyId, @Param("date") LocalDate date);
+
+    @Query("SELECT t FROM TripInfo t WHERE t.vehicle.busCompany.id = :companyId ORDER BY t.departureTime DESC")
+    List<TripInfo> findAllByCompanyId(@Param("companyId") Long companyId);
 }

@@ -28,7 +28,10 @@ public class BusCompanyController {
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
-
+    @GetMapping("/{id}/routes")
+    public ResponseEntity<?> getCompanyOperatingRoutes(@PathVariable Long id) {
+        return ResponseEntity.ok(busCompanyService.getOperatingRoutesByCompanyId(id));
+    }
     @PostMapping
     public BusCompany createBusCompany(@RequestBody BusCompany busCompany) {
         return busCompanyService.createBusCompany(busCompany);

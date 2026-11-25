@@ -1,16 +1,21 @@
 package backend.backend.service;
 
 import backend.backend.dto.company.CounterAssignSeatDTO;
+import backend.backend.dto.company.CreateTripDTO;
 import backend.backend.dto.company.SeatSlotDTO;
 import backend.backend.entity.*;
 import backend.backend.enums.BookingStatus;
 import backend.backend.enums.TicketStatus;
+import backend.backend.enums.TripStatus;
 import backend.backend.repository.*;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
+import java.util.List;
+import java.util.Map;
+import java.util.HashMap;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
@@ -33,27 +38,34 @@ public class CompanyOperationService {
     private BookingRepository bookingRepository;
     @Autowired
     private PassengerRepository passengerRepository;
+    @Autowired
+    private RouteRepository routeRepository;
+    @Autowired
+    private VehicleRepository vehicleRepository;
 
-    private Long resolveCompanyId(String email) {
+    private Long resolveCompanyId(String email, Long companyId) {
+        if (companyId != null) {
+            return companyId;
+        }
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy user: " + email));
         return userCompanyRepository.findCompanyIdByUserId(user.getId())
                 .orElseThrow(() -> new AccessDeniedException("Tài khoản chưa được liên kết nhà xe"));
     }
 
-    private TripInfo validateTripOwnership(String email, Long tripId) {
-        Long companyId = resolveCompanyId(email);
+    private TripInfo validateTripOwnership(String email, Long companyId, Long tripId) {
+        Long resolvedCompanyId = resolveCompanyId(email, companyId);
         TripInfo trip = tripRepository.findById(tripId)
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy chuyến xe"));
-        if (!trip.getVehicle().getBusCompany().getId().equals(companyId)) {
+        if (!trip.getVehicle().getBusCompany().getId().equals(resolvedCompanyId)) {
             throw new AccessDeniedException("Chuyến xe này thuộc nhà xe khác");
         }
         return trip;
     }
 
-    public List<Map<String, Object>> getTripsByDate(String email, LocalDate date) {
-        Long companyId = resolveCompanyId(email);
-        List<TripInfo> trips = tripRepository.findByCompanyIdAndDate(companyId, date);
+    public List<Map<String, Object>> getTripsByDate(String email, Long companyId, LocalDate date) {
+        Long resolvedCompanyId = resolveCompanyId(email, companyId);
+        List<TripInfo> trips = tripRepository.findByCompanyIdAndDate(resolvedCompanyId, date);
 
         return trips.stream().map(trip -> {
             int totalSeats = seatRepository.findActiveSeatsByVehicleId(trip.getVehicle().getId()).size();
@@ -73,8 +85,8 @@ public class CompanyOperationService {
         }).collect(Collectors.toList());
     }
 
-    public List<SeatSlotDTO> getSeatMap(String email, Long tripId) {
-        TripInfo trip = validateTripOwnership(email, tripId);
+    public List<SeatSlotDTO> getSeatMap(String email, Long companyId, Long tripId) {
+        TripInfo trip = validateTripOwnership(email, companyId, tripId);
         List<Seat> seats = seatRepository.findActiveSeatsByVehicleId(trip.getVehicle().getId());
         List<Ticket> tickets = ticketRepository.findActiveTicketsByTripId(tripId);
 
@@ -101,8 +113,8 @@ public class CompanyOperationService {
     }
 
     @Transactional
-    public void assignSeat(String email, Long tripId, CounterAssignSeatDTO req) {
-        TripInfo trip = validateTripOwnership(email, tripId);
+    public void assignSeat(String email, Long companyId, Long tripId, CounterAssignSeatDTO req) {
+        TripInfo trip = validateTripOwnership(email, companyId, tripId);
 
         if (ticketRepository.lockActiveTicketByTripAndSeat(tripId, req.getSeatId()).isPresent()) {
             throw new RuntimeException("Ghế này vừa có người đặt! Vui lòng chọn ghế khác.");
@@ -139,10 +151,10 @@ public class CompanyOperationService {
     }
 
     @Transactional
-    public void moveSeat(String email, Long ticketId, Long targetSeatId) {
+    public void moveSeat(String email, Long companyId, Long ticketId, Long targetSeatId) {
         Ticket ticket = ticketRepository.findById(ticketId)
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy vé"));
-        validateTripOwnership(email, ticket.getTrip().getId());
+        validateTripOwnership(email, companyId, ticket.getTrip().getId());
 
         if (ticketRepository.lockActiveTicketByTripAndSeat(ticket.getTrip().getId(), targetSeatId).isPresent()) {
             throw new RuntimeException("Ghế mới đã có người đặt!");
@@ -155,12 +167,57 @@ public class CompanyOperationService {
     }
 
     @Transactional
-    public void cancelTicket(String email, Long ticketId) {
+    public void cancelTicket(String email, Long companyId, Long ticketId) {
         Ticket ticket = ticketRepository.findById(ticketId)
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy vé"));
-        validateTripOwnership(email, ticket.getTrip().getId());
+        validateTripOwnership(email, companyId, ticket.getTrip().getId());
 
         ticket.setStatus(TicketStatus.CANCELLED);
         ticketRepository.save(ticket);
+    }
+
+    // Lấy danh sách Tuyến đường và Xe của nhà xe để đổ vào dropdown form tạo chuyến
+    public Map<String, Object> getTripFormOptions(String email, Long companyId) {
+        Long resolvedCompanyId = resolveCompanyId(email, companyId);
+
+        List<Map<String, Object>> routes = routeRepository.findAll().stream().map(r -> {
+            Map<String, Object> m = new HashMap<>();
+            m.put("id", r.getId());
+            m.put("name", r.getDepartureLocation() + " → " + r.getArrivalLocation());
+            return m;
+        }).collect(Collectors.toList());
+
+        List<Map<String, Object>> vehicles = vehicleRepository.findByBusCompanyId(resolvedCompanyId).stream().map(v -> {
+            Map<String, Object> m = new HashMap<>();
+            m.put("id", v.getId());
+            m.put("licensePlate", v.getLicensePlate());
+            return m;
+        }).collect(Collectors.toList());
+
+        return Map.of("routes", routes, "vehicles", vehicles);
+    }
+
+    // Tạo chuyến xe mới cho nhà xe
+    @Transactional
+    public void createTrip(String email, Long companyId, CreateTripDTO req) {
+        Long resolvedCompanyId = resolveCompanyId(email, companyId);
+
+        Route route = routeRepository.findById(req.getRouteId())
+                .orElseThrow(() -> new RuntimeException("Không tìm thấy tuyến đường"));
+        Vehicle vehicle = vehicleRepository.findById(req.getVehicleId())
+                .orElseThrow(() -> new RuntimeException("Không tìm thấy xe"));
+
+        if (!vehicle.getBusCompany().getId().equals(resolvedCompanyId)) {
+            throw new AccessDeniedException("Xe này không thuộc quyền quản lý của nhà xe");
+        }
+
+        TripInfo trip = new TripInfo();
+        trip.setRoute(route);
+        trip.setVehicle(vehicle);
+        trip.setDepartureTime(req.getDepartureTime());
+        trip.setArrivalTime(req.getArrivalTime());
+        trip.setTicketPrice(req.getTicketPrice());
+        trip.setStatus(TripStatus.BOARDING);
+        tripRepository.save(trip);
     }
 }
