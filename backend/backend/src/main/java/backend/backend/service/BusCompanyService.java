@@ -29,15 +29,29 @@ public class BusCompanyService {
     public BusCompany updateBusCompany(Long id, BusCompany companyDetails) {
         BusCompany company = busCompanyRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy nhà xe với ID: " + id));
-        
+
         company.setName(companyDetails.getName());
         company.setDescription(companyDetails.getDescription());
-        company.setCode(companyDetails.getCode());
         company.setHotline(companyDetails.getHotline());
         company.setEmail(companyDetails.getEmail());
         company.setAddress(companyDetails.getAddress());
         company.setLogoUrl(companyDetails.getLogoUrl());
-        company.setStatus(companyDetails.getStatus());
+        company.setCoverUrl(companyDetails.getCoverUrl());
+
+        company.setLegalName(companyDetails.getLegalName());
+        company.setFoundedYear(companyDetails.getFoundedYear());
+        company.setFleetTypes(companyDetails.getFleetTypes());
+        company.setMainCorridors(companyDetails.getMainCorridors());
+        company.setAmenities(companyDetails.getAmenities());
+        company.setShuttlePolicy(companyDetails.getShuttlePolicy());
+        company.setCancellationPolicy(companyDetails.getCancellationPolicy());
+        company.setLuggagePolicy(companyDetails.getLuggagePolicy());
+        if (companyDetails.getCode() != null) {
+            company.setCode(companyDetails.getCode());
+        }
+        if (companyDetails.getStatus() != null) {
+            company.setStatus(companyDetails.getStatus());
+        }
 
         return busCompanyRepository.save(company);
     }
