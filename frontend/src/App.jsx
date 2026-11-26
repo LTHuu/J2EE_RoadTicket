@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router-dom";
 import Navbar from "./shared/components/Navbar/Navbar.jsx";
 import HomePage from "./pages/Home.jsx";
 import BusCompanyPage from "./features/company/pages/ListBusCompany.jsx";
 import LoginPage from "./features/auth/pages/Login.jsx";
 import RegisterPage from "./features/auth/pages/Register.jsx";
 import TicketList from "./features/tickets/pages/TicketList.jsx";
+import AssignedTripsPage from "./features/trips/pages/AssignedTrips.jsx";
 import {
   getAuthSession,
   logout as clearAuthSession,
@@ -13,6 +14,7 @@ import {
 
 export default function App() {
   const [session, setSession] = useState(getAuthSession);
+  const isStaff = ["STAFF", "DRIVER", "CONDUCTOR"].includes(session?.role);
   const user = session
     ? {
         role: session.role,
@@ -31,9 +33,28 @@ export default function App() {
 
       <main>
         <Routes>
-          <Route path="/" element={<HomePage />} />
+          <Route
+            path="/"
+            element={
+              isStaff ? (
+                <Navigate to="/operations/my-trips" replace />
+              ) : (
+                <HomePage />
+              )
+            }
+          />
           <Route path="/bus-companies" element={<BusCompanyPage />} />
           <Route path="/admin/tickets" element={<TicketList />} />
+          <Route
+            path="/operations/my-trips"
+            element={
+              isStaff ? (
+                <AssignedTripsPage />
+              ) : (
+                <Navigate to={session ? "/" : "/login"} replace />
+              )
+            }
+          />
           <Route
             path="/login"
             element={<LoginPage onAuthenticated={setSession} />}

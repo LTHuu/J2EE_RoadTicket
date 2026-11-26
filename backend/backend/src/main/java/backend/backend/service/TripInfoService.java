@@ -16,9 +16,11 @@ import backend.backend.dto.trip.TripUpdateDTO;
 import backend.backend.entity.Route;
 import backend.backend.entity.TripInfo;
 import backend.backend.entity.Vehicle;
+import backend.backend.enums.StaffPosition;
 import backend.backend.mapper.TripInfoMapper;
 import backend.backend.repository.RouteRepository;
 import backend.backend.repository.TripInfoRepository;
+import backend.backend.repository.TripStaffRepository;
 import backend.backend.repository.VehicleRepository;
 import lombok.RequiredArgsConstructor;
 
@@ -26,7 +28,11 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 @Transactional
 public class TripInfoService {
+    private static final List<StaffPosition> TRIP_STAFF_POSITIONS =
+            List.of(StaffPosition.DRIVER, StaffPosition.BUS_ASSISTANT);
+
     private final TripInfoRepository tripInfoRepository;
+    private final TripStaffRepository tripStaffRepository;
     private final RouteRepository routeRepository;
     private final VehicleRepository vehicleRepository;
     private final TripInfoMapper tripInfoMapper;
@@ -34,6 +40,14 @@ public class TripInfoService {
     @Transactional(readOnly = true)
     public List<TripDTO> getAllTrips() {
         return tripInfoRepository.findAll()
+                .stream()
+                .map(tripInfoMapper::toDTO)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<TripDTO> getAssignedTrips(Long userId) {
+        return tripStaffRepository.findAssignedTrips(userId, TRIP_STAFF_POSITIONS)
                 .stream()
                 .map(tripInfoMapper::toDTO)
                 .toList();

@@ -4,7 +4,10 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import backend.backend.dto.trip.TripCreateDTO;
 import backend.backend.dto.trip.TripDTO;
@@ -24,6 +27,19 @@ public class TripInfoController {
     @GetMapping
     public ResponseEntity<List<TripDTO>> getAllTrips() {
         return ResponseEntity.ok(tripInfoService.getAllTrips());
+    }
+
+    @GetMapping("/my-assigned")
+    public ResponseEntity<List<TripDTO>> getMyAssignedTrips(
+            @AuthenticationPrincipal Jwt jwt) {
+        Object userIdClaim = jwt.getClaim("userId");
+        if (!(userIdClaim instanceof Number userId)) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED, "Invalid access token");
+        }
+
+        return ResponseEntity.ok(
+                tripInfoService.getAssignedTrips(userId.longValue()));
     }
 
     @GetMapping("/search")
