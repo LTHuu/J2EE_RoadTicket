@@ -80,8 +80,8 @@ export function deleteTicket(id) {
   });
 }
 
-export function updateTicketStatus(id, status) {
-  return request(`/api/tickets/${id}/status`, {
+export function updateTicketStatus(ticketId, status) {
+  return request(`/api/bus-company/tickets/${ticketId}/status`, {
     method: "PUT",
     body: JSON.stringify({ status }),
   });

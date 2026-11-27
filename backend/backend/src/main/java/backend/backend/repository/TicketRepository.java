@@ -2,6 +2,7 @@ package backend.backend.repository;
 
 import java.util.List;
 import java.util.Collection;
+import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -14,6 +15,12 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
     List<Ticket> findAllByBooking_Id(Long bookingId);
 
     List<Ticket> findAllByTrip_Id(Long tripId);
+
+    List<Ticket> findAllByTrip_Vehicle_BusCompany_IdIn(Collection<Long> busCompanyIds);
+
+    Optional<Ticket> findByIdAndTrip_Vehicle_BusCompany_IdIn(
+            Long id,
+            Collection<Long> busCompanyIds);
 
     @Query("""
             SELECT t FROM Ticket t

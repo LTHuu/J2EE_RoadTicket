@@ -1,4 +1,4 @@
-package backend.backend.dto.stoppoint;
+package backend.backend.dto.stopPoint;
 
 public record StopPointDTO(
         Long id,

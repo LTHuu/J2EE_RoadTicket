@@ -27,6 +27,7 @@ import backend.backend.repository.PassengerRepository;
 import backend.backend.repository.SeatRepository;
 import backend.backend.repository.TicketRepository;
 import backend.backend.repository.TripInfoRepository;
+import backend.backend.repository.UBComRepository;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -39,6 +40,7 @@ public class TicketService {
     private final SeatRepository seatRepository;
     private final PassengerRepository passengerRepository;
     private final TicketMapper ticketMapper;
+    private final UBComRepository ubComRepository;
 
     @Transactional(readOnly = true)
     public List<TicketDTO> getAllTickets() {
@@ -51,6 +53,33 @@ public class TicketService {
     @Transactional(readOnly = true)
     public TicketDTO getTicketById(Long id) {
         return ticketMapper.toDTO(findTicket(id));
+    }
+
+    @Transactional(readOnly = true)
+    public List<TicketDTO> getTicketsForBusCompanyUser(Long userId) {
+        List<Long> busCompanyIds = getActiveBusCompanyIds(userId);
+        if (busCompanyIds.isEmpty()) {
+            return List.of();
+        }
+
+        return ticketRepository.findAllByTrip_Vehicle_BusCompany_IdIn(busCompanyIds)
+                .stream()
+                .map(ticketMapper::toDTO)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public TicketDTO getTicketForBusCompanyUser(Long userId, Long ticketId) {
+        return ticketMapper.toDTO(findTicketForBusCompanyUser(userId, ticketId));
+    }
+
+    public TicketDTO updateTicketStatusForBusCompanyUser(
+            Long userId,
+            Long ticketId,
+            TicketStatus status) {
+        Ticket ticket = findTicketForBusCompanyUser(userId, ticketId);
+        ticket.setStatus(status);
+        return ticketMapper.toDTO(ticketRepository.save(ticket));
     }
 
     @Transactional(readOnly = true)
@@ -210,6 +239,24 @@ public class TicketService {
     private Ticket findTicket(Long id) {
         return ticketRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Ticket not found"));
+    }
+
+    private Ticket findTicketForBusCompanyUser(Long userId, Long ticketId) {
+        List<Long> busCompanyIds = getActiveBusCompanyIds(userId);
+        if (busCompanyIds.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Ticket not found");
+        }
+
+        return ticketRepository.findByIdAndTrip_Vehicle_BusCompany_IdIn(ticketId, busCompanyIds)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Ticket not found"));
+    }
+
+    private List<Long> getActiveBusCompanyIds(Long userId) {
+        return ubComRepository.findAllByUser_IdAndActiveTrue(userId)
+                .stream()
+                .map(userBusCompany -> userBusCompany.getBusCompany().getId())
+                .distinct()
+                .toList();
     }
 
     private String normalizeSearchText(String value) {

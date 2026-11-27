@@ -46,6 +46,8 @@ public class SecurityConfig {
                         .requestMatchers("/api/users/**").permitAll()
                         // Thêm quyền cho phép truy cập tất cả các API bus-companies (cả GET, POST, PUT, DELETE)
                         .requestMatchers("/api/bus-companies/**").permitAll()
+                        .requestMatchers("/api/bus-company/tickets/*/status").hasAnyRole("ADMIN", "BUSCOMPANY")
+                        .requestMatchers("/api/bus-company/**").hasRole("BUSCOMPANY")
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(resourceServer -> resourceServer
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(
