@@ -30,4 +30,6 @@ public interface VehicleRepository extends JpaRepository<Vehicle, Long> {
             @Param("text") String text,
             @Param("type") VehicleType type,
             @Param("active") Boolean active);
+           
+    List<Vehicle> findByBusCompanyId(Long companyId);
 }

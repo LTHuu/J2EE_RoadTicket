@@ -3,6 +3,8 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import Navbar from "./shared/components/Navbar/Navbar.jsx";
 import HomePage from "./pages/Home.jsx";
 import BusCompanyPage from "./features/company/pages/ListBusCompany.jsx";
+import BusCompanyProfilePage from "./features/company/pages/BusCompanyProfile.jsx";
+import CompanyTicketManager from "./features/company/pages/CompanyTicketManager";
 import LoginPage from "./features/auth/pages/Login.jsx";
 import RegisterPage from "./features/auth/pages/Register.jsx";
 import TicketList from "./features/tickets/pages/TicketList.jsx";
@@ -59,6 +61,11 @@ export default function App() {
           <Route path="/admin/tickets" element={
             <AdminRoute><TicketList /></AdminRoute>
           } />
+          <Route
+            path="/bus-companies/:id"
+            element={<BusCompanyProfilePage />}
+          />
+          <Route path="/company/tickets" element={<CompanyTicketManager />} />
           <Route
             path="/login"
             element={<LoginPage onAuthenticated={setSession} />}

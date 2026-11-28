@@ -29,7 +29,10 @@ public class BusCompanyController {
     public ResponseEntity<BusCompanyDTO> getBusCompanyById(@PathVariable Long id) {
         return ResponseEntity.ok(busCompanyService.getBusCompanyById(id));
     }
-
+    @GetMapping("/{id}/routes")
+    public ResponseEntity<?> getCompanyOperatingRoutes(@PathVariable Long id) {
+        return ResponseEntity.ok(busCompanyService.getOperatingRoutesByCompanyId(id));
+    }
     @PostMapping
     public ResponseEntity<BusCompanyDTO> createBusCompany(@Valid @RequestBody BusCompanyCreateDTO dto) {
         return ResponseEntity.status(HttpStatus.CREATED)
