@@ -27,4 +27,7 @@ public interface SeatRepository extends JpaRepository<Seat, Long> {
             )
         """)
         List<Seat> findAvailableSeats(Long vehicleId, Long tripId);
+           
+           @Query(value = "SELECT * FROM seats WHERE vehicle_id = :vehicleId AND active = 1 ORDER BY floor ASC, seat_number ASC", nativeQuery = true)
+    List<Seat> findActiveSeatsByVehicleId(@Param("vehicleId") Long vehicleId);
 }

@@ -64,4 +64,11 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
           Long seatId,
           Collection<TicketStatus> statuses
      );
+           
+           @Query(value = "SELECT * FROM tickets WHERE trip_id = :tripId AND status <> 'CANCELLED'", nativeQuery = true)
+    List<Ticket> findActiveTicketsByTripId(@Param("tripId") Long tripId);
+           
+     @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT t FROM Ticket t WHERE t.trip.id = :tripId AND t.seat.id = :seatId AND t.status <> 'CANCELLED'")
+    Optional<Ticket> lockActiveTicketByTripAndSeat(@Param("tripId") Long tripId, @Param("seatId") Long seatId);
 }
