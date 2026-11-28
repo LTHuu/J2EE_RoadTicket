@@ -44,6 +44,7 @@ public class SecurityConfig {
                                 "/api/auth/verify-email")
                         .permitAll()
                         .requestMatchers("/api/company/**").permitAll()
+                        .requestMatchers("/api/users/**").permitAll()
                         // Thêm quyền cho phép truy cập tất cả các API bus-companies (cả GET, POST, PUT, DELETE)
                         //.requestMatchers("/api/bus-companies/**").permitAll()
                         // Cho phép truy cập công khai cả đường dẫn gốc /api/bus-companies và các đường dẫn con /api/bus-companies/**

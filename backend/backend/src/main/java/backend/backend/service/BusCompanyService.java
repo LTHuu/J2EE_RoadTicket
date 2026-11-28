@@ -1,5 +1,8 @@
 package backend.backend.service;
 
+import backend.backend.dto.buscompany.BusCompanyCreateDTO;
+import backend.backend.dto.buscompany.BusCompanyDTO;
+import backend.backend.dto.buscompany.BusCompanyUpdateDTO;
 import backend.backend.entity.BusCompany;
 import backend.backend.entity.Route;
 import backend.backend.entity.TripInfo;
@@ -13,20 +16,24 @@ import java.math.BigDecimal;
 import java.util.*;
 
 @Service
+@RequiredArgsConstructor
+@Transactional
 public class BusCompanyService {
 
-    @Autowired
-    private BusCompanyRepository busCompanyRepository;
+    private final BusCompanyRepository busCompanyRepository;
+    private final BusCompanyMapper busCompanyMapper;
 
-    @Autowired
-    private TripRepository tripRepository;
-
-    public List<BusCompany> getAllBusCompanies() {
-        return busCompanyRepository.findAll();
+    @Transactional(readOnly = true)
+    public List<BusCompanyDTO> getAllBusCompanies() {
+        return busCompanyRepository.findAll()
+                .stream()
+                .map(busCompanyMapper::toDTO)
+                .toList();
     }
 
-    public Optional<BusCompany> getBusCompanyById(Long id) {
-        return busCompanyRepository.findById(id);
+    @Transactional(readOnly = true)
+    public BusCompanyDTO getBusCompanyById(Long id) {
+        return busCompanyMapper.toDTO(findBusCompany(id));
     }
 
     // Tổng hợp các tuyến đường khai thác từ bảng trips của nhà xe
@@ -71,8 +78,9 @@ public class BusCompanyService {
         return new ArrayList<>(routeMap.values());
     }
 
-    public BusCompany createBusCompany(BusCompany busCompany) {
-        return busCompanyRepository.save(busCompany);
+    public BusCompanyDTO createBusCompany(BusCompanyCreateDTO dto) {
+        BusCompany busCompany = busCompanyMapper.toEntity(dto);
+        return busCompanyMapper.toDTO(busCompanyRepository.save(busCompany));
     }
 
     public BusCompany updateBusCompany(Long id, BusCompany companyDetails) {
@@ -106,6 +114,12 @@ public class BusCompanyService {
     }
 
     public void deleteBusCompany(Long id) {
-        busCompanyRepository.deleteById(id);
+        busCompanyRepository.delete(findBusCompany(id));
+    }
+
+    private BusCompany findBusCompany(Long id) {
+        return busCompanyRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+                        "Không tìm thấy nhà xe với ID: " + id));
     }
 }

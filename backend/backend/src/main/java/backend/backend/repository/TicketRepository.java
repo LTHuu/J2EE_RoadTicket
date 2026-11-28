@@ -1,20 +1,45 @@
 package backend.backend.repository;
 
-import backend.backend.entity.Ticket;
+import java.util.List;
+
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-import org.springframework.stereotype.Repository;
 
-import jakarta.persistence.LockModeType;
-import java.util.List;
-import java.util.Optional;
+import backend.backend.entity.Ticket;
+import backend.backend.enums.TicketStatus;
 
-@Repository
 public interface TicketRepository extends JpaRepository<Ticket, Long> {
+    List<Ticket> findAllByBooking_Id(Long bookingId);
 
-    @Query(value = "SELECT * FROM tickets WHERE trip_id = :tripId AND status <> 'CANCELLED'", nativeQuery = true)
+    List<Ticket> findAllByTrip_Id(Long tripId);
+
+    @Query("""
+            SELECT t FROM Ticket t
+            WHERE (:bookingId IS NULL OR t.booking.id = :bookingId)
+              AND (:tripId IS NULL OR t.trip.id = :tripId)
+              AND (:seatId IS NULL OR t.seat.id = :seatId)
+              AND (:passengerId IS NULL OR t.passenger.id = :passengerId)
+              AND (:status IS NULL OR t.status = :status)
+              AND (:ticketCode IS NULL
+                   OR LOWER(t.ticketCode) LIKE LOWER(CONCAT('%', :ticketCode, '%')))
+              AND (:pickupLocation IS NULL
+                   OR LOWER(t.pickupLocation) LIKE LOWER(CONCAT('%', :pickupLocation, '%')))
+              AND (:dropoffLocation IS NULL
+                   OR LOWER(t.dropoffLocation) LIKE LOWER(CONCAT('%', :dropoffLocation, '%')))
+            ORDER BY t.id DESC
+            """)
+    List<Ticket> searchTickets(
+            @Param("bookingId") Long bookingId,
+            @Param("tripId") Long tripId,
+            @Param("seatId") Long seatId,
+            @Param("passengerId") Long passengerId,
+            @Param("status") TicketStatus status,
+            @Param("ticketCode") String ticketCode,
+            @Param("pickupLocation") String pickupLocation,
+            @Param("dropoffLocation") String dropoffLocation);
+           
+     @Query(value = "SELECT * FROM tickets WHERE trip_id = :tripId AND status <> 'CANCELLED'", nativeQuery = true)
     List<Ticket> findActiveTicketsByTripId(@Param("tripId") Long tripId);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
