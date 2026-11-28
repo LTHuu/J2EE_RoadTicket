@@ -15,4 +15,13 @@ public class BusCompanyDTO {
     private String address;
     private String logoUrl;
     private String status;
+    private String coverUrl;
+    private String legalName;
+    private String foundedYear;
+    private String fleetTypes;
+    private String mainCorridors;
+    private String amenities;
+    private String shuttlePolicy;
+    private String cancellationPolicy;
+    private String luggagePolicy;
 }

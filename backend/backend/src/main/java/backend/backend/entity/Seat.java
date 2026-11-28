@@ -6,7 +6,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 @Entity
-@Table(name = "seats", uniqueConstraints = @UniqueConstraint(columnNames = {"vehicle_id", "seat_number"}))
+@Table(name = "seats", uniqueConstraints = @UniqueConstraint(columnNames = { "vehicle_id", "seat_number" }))
 @Getter
 @Setter
 public class Seat {

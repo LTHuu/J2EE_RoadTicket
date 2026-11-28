@@ -6,11 +6,16 @@ import backend.backend.dto.buscompany.BusCompanyUpdateDTO;
 import backend.backend.entity.BusCompany;
 import backend.backend.entity.Route;
 import backend.backend.entity.TripInfo;
+import backend.backend.mapper.BusCompanyMapper;
 import backend.backend.repository.BusCompanyRepository;
 import backend.backend.repository.TripRepository;
+import lombok.RequiredArgsConstructor;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
 import java.time.Duration;
 import java.math.BigDecimal;
 import java.util.*;
@@ -21,6 +26,7 @@ import java.util.*;
 public class BusCompanyService {
 
     private final BusCompanyRepository busCompanyRepository;
+    private final TripRepository tripRepository;
     private final BusCompanyMapper busCompanyMapper;
 
     @Transactional(readOnly = true)
@@ -43,7 +49,8 @@ public class BusCompanyService {
 
         for (TripInfo trip : companyTrips) {
             Route r = trip.getRoute();
-            if (r == null) continue;
+            if (r == null)
+                continue;
 
             if (!routeMap.containsKey(r.getId())) {
                 Long durationMinutes = null;
@@ -68,7 +75,8 @@ public class BusCompanyService {
                 existing.put("tripCount", (int) existing.get("tripCount") + 1);
 
                 BigDecimal currentMin = (BigDecimal) existing.get("minPrice");
-                if (trip.getTicketPrice() != null && (currentMin == null || trip.getTicketPrice().compareTo(currentMin) < 0)) {
+                if (trip.getTicketPrice() != null
+                        && (currentMin == null || trip.getTicketPrice().compareTo(currentMin) < 0)) {
                     existing.put("minPrice", trip.getTicketPrice());
                     existing.put("ticketPrice", trip.getTicketPrice());
                 }
@@ -83,7 +91,7 @@ public class BusCompanyService {
         return busCompanyMapper.toDTO(busCompanyRepository.save(busCompany));
     }
 
-    public BusCompany updateBusCompany(Long id, BusCompany companyDetails) {
+    public BusCompanyDTO updateBusCompany(Long id, BusCompanyUpdateDTO companyDetails) {
         BusCompany company = busCompanyRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy nhà xe với ID: " + id));
 
@@ -110,7 +118,7 @@ public class BusCompanyService {
             company.setStatus(companyDetails.getStatus());
         }
 
-        return busCompanyRepository.save(company);
+        return busCompanyMapper.toDTO(busCompanyRepository.save(company));
     }
 
     public void deleteBusCompany(Long id) {
