@@ -1,9 +1,6 @@
 package backend.backend.dto.ticket;
 
-import java.math.BigDecimal;
-
 import backend.backend.enums.TicketStatus;
-import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import lombok.Getter;
@@ -27,10 +24,6 @@ public class TicketCreateDTO {
     @NotNull(message = "Passenger ID is required")
     @Positive(message = "Passenger ID must be a positive number")
     private Long passengerId;
-
-    @NotNull(message = "Ticket price is required")
-    @DecimalMin(value = "0.00", message = "Ticket price cannot be negative")
-    private BigDecimal price;
 
     private TicketStatus status;
     private String pickupLocation;

@@ -1,14 +1,17 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   getAllTickets,
+  getBusCompanyTickets,
   updateTicketStatus,
+  updateBusCompanyTicketStatus,
   deleteTicket,
 } from "../api";
+import TicketDetail from "../components/TicketDetail.jsx";
 import TicketTable from "../components/TicketTable";
-import TicketDetail from "../components/TicketDetail";
 import "../components/ticket.css";
 
-function TicketList() {
+function TicketList({ role = "ADMIN" }) {
+  const isBusCompany = role === "BUSCOMPANY";
   const [tickets, setTickets] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -21,7 +24,9 @@ function TicketList() {
       setLoading(true);
       setError("");
 
-      const data = await getAllTickets();
+      const data = isBusCompany
+        ? await getBusCompanyTickets()
+        : await getAllTickets();
       setTickets(Array.isArray(data) ? data : []);
     } catch (err) {
       setError(err.message || "Không thể tải danh sách vé.");
@@ -32,7 +37,7 @@ function TicketList() {
 
   useEffect(() => {
     fetchTickets();
-  }, []);
+  }, [isBusCompany]);
 
   // Tìm kiếm vé
   const filteredTickets = useMemo(() => {
@@ -57,7 +62,10 @@ function TicketList() {
     if (ticket.status === newStatus) return;
 
     try {
-      const updatedTicket = await updateTicketStatus(
+      const updateStatus = isBusCompany
+        ? updateBusCompanyTicketStatus
+        : updateTicketStatus;
+      const updatedTicket = await updateStatus(
         ticket.id,
         newStatus
       );
@@ -151,7 +159,7 @@ function TicketList() {
             <TicketTable
               tickets={filteredTickets}
               onView={handleView}
-              onDelete={handleDelete}
+              onDelete={isBusCompany ? undefined : handleDelete}
               onStatusChange={handleStatusChange}
             />
           </>
@@ -161,6 +169,7 @@ function TicketList() {
     {selectedTicket && (
         <TicketDetail
             ticket={selectedTicket}
+            isBusCompany={isBusCompany}
             onClose={() => setSelectedTicket(null)}
         />
     )}

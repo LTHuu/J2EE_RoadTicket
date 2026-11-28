@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.*;
 import backend.backend.dto.ticket.TicketCreateDTO;
 import backend.backend.dto.ticket.TicketDTO;
 import backend.backend.dto.ticket.TicketSearchDTO;
+import backend.backend.dto.ticket.TicketStatusUpdateDTO;
 import backend.backend.dto.ticket.TicketUpdateDTO;
 import backend.backend.service.TicketService;
 import jakarta.validation.Valid;
@@ -55,6 +56,13 @@ public class TicketController {
             @PathVariable Long id,
             @Valid @RequestBody TicketUpdateDTO dto) {
         return ResponseEntity.ok(ticketService.updateTicket(id, dto));
+    }
+
+    @PutMapping("/{id}/status")
+    public ResponseEntity<TicketDTO> updateTicketStatus(
+            @PathVariable Long id,
+            @Valid @RequestBody TicketStatusUpdateDTO dto) {
+        return ResponseEntity.ok(ticketService.updateTicketStatus(id, dto.getStatus()));
     }
 
     @DeleteMapping("/{id}")

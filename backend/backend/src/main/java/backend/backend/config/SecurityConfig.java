@@ -46,6 +46,9 @@ public class SecurityConfig {
                         .requestMatchers("/api/company/**").permitAll()
                         .requestMatchers("/api/users/**").permitAll()
                         // Thêm quyền cho phép truy cập tất cả các API bus-companies (cả GET, POST, PUT, DELETE)
+                        .requestMatchers("/api/bus-companies/**").permitAll()
+                        .requestMatchers("/api/bus-company/**").hasRole("BUSCOMPANY")
+                        .requestMatchers(HttpMethod.PUT, "/api/tickets/*/status").hasRole("ADMIN")
                         //.requestMatchers("/api/bus-companies/**").permitAll()
                         // Cho phép truy cập công khai cả đường dẫn gốc /api/bus-companies và các đường dẫn con /api/bus-companies/**
                         .requestMatchers(HttpMethod.GET, "/api/bus-companies", "/api/bus-companies/**").permitAll()

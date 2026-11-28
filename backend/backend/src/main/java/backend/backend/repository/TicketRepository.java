@@ -1,6 +1,8 @@
 package backend.backend.repository;
 
 import java.util.List;
+import java.util.Collection;
+import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -13,6 +15,24 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
     List<Ticket> findAllByBooking_Id(Long bookingId);
 
     List<Ticket> findAllByTrip_Id(Long tripId);
+
+     @Query("""
+          SELECT t FROM Ticket t
+          WHERE t.trip.vehicle.busCompany.id IN :busCompanyIds
+          """)
+     List<Ticket> findAllByBusCompanyIds(
+          @Param("busCompanyIds") Collection<Long> busCompanyIds
+     );
+
+     @Query("""
+          SELECT t FROM Ticket t
+          WHERE t.id = :id
+               AND t.trip.vehicle.busCompany.id IN :busCompanyIds
+          """)
+     Optional<Ticket> findByIdAndBusCompanyIds(
+          @Param("id") Long id,
+          @Param("busCompanyIds") Collection<Long> busCompanyIds
+     );
 
     @Query("""
             SELECT t FROM Ticket t
@@ -38,11 +58,17 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
             @Param("ticketCode") String ticketCode,
             @Param("pickupLocation") String pickupLocation,
             @Param("dropoffLocation") String dropoffLocation);
-           
-     @Query(value = "SELECT * FROM tickets WHERE trip_id = :tripId AND status <> 'CANCELLED'", nativeQuery = true)
-    List<Ticket> findActiveTicketsByTripId(@Param("tripId") Long tripId);
 
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
+     boolean existsByTripIdAndSeatIdAndStatusIn(
+          Long tripId,
+          Long seatId,
+          Collection<TicketStatus> statuses
+     );
+           
+           @Query(value = "SELECT * FROM tickets WHERE trip_id = :tripId AND status <> 'CANCELLED'", nativeQuery = true)
+    List<Ticket> findActiveTicketsByTripId(@Param("tripId") Long tripId);
+           
+     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT t FROM Ticket t WHERE t.trip.id = :tripId AND t.seat.id = :seatId AND t.status <> 'CANCELLED'")
     Optional<Ticket> lockActiveTicketByTripAndSeat(@Param("tripId") Long tripId, @Param("seatId") Long seatId);
 }
