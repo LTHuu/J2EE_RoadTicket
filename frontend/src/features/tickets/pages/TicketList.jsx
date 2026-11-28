@@ -4,8 +4,8 @@ import {
   updateTicketStatus,
   deleteTicket,
 } from "../api";
-// import TicketDetail from "../components/TicketDetail.jsx";
 import TicketTable from "../components/TicketTable";
+import TicketDetail from "../components/TicketDetail";
 import "../components/ticket.css";
 
 function TicketList() {
