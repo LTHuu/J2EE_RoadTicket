@@ -1,6 +1,9 @@
 
 import { useEffect, useState } from "react";
-import { getTicketById } from "../api";
+import {
+  getBusCompanyTicketById,
+  getTicketById,
+} from "../api";
 import TicketStatusBadge from "./TicketStatusBadge";
 
 function formatCurrency(amount) {
@@ -19,7 +22,7 @@ function DetailItem({ label, value }) {
   );
 }
 
-function TicketDetail({ ticket, onClose }) {
+function TicketDetail({ ticket, isBusCompany = false, onClose }) {
   const [detail, setDetail] = useState(ticket);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -32,7 +35,10 @@ function TicketDetail({ ticket, onClose }) {
         setLoading(true);
         setError("");
 
-        const data = await getTicketById(ticket.id);
+        const getTicket = isBusCompany
+          ? getBusCompanyTicketById
+          : getTicketById;
+        const data = await getTicket(ticket.id);
 
         if (active) setDetail(data);
       } catch (err) {
@@ -49,7 +55,7 @@ function TicketDetail({ ticket, onClose }) {
     return () => {
       active = false;
     };
-  }, [ticket.id]);
+  }, [ticket.id, isBusCompany]);
 
   useEffect(() => {
     const handleKeyDown = (event) => {

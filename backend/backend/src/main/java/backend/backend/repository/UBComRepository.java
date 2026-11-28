@@ -15,6 +15,8 @@ public interface UBComRepository extends JpaRepository<User_BusCom, Long> {
 
     boolean existsByUser_IdAndBusCompany_IdAndIdNot(Long userId, Long busCompanyId, Long id);
 
+    List<User_BusCom> findAllByUser_IdAndActiveTrue(Long userId);
+
     @Query("""
             SELECT ub FROM User_BusCom ub
             JOIN ub.user u

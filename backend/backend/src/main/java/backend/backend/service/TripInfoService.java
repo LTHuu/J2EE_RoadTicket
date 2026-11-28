@@ -1,5 +1,6 @@
 package backend.backend.service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
@@ -7,6 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import backend.backend.dto.ComboboxResponse;
 import backend.backend.dto.trip.TripCreateDTO;
 import backend.backend.dto.trip.TripDTO;
 import backend.backend.dto.trip.TripSearchDTO;
@@ -14,9 +16,11 @@ import backend.backend.dto.trip.TripUpdateDTO;
 import backend.backend.entity.Route;
 import backend.backend.entity.TripInfo;
 import backend.backend.entity.Vehicle;
+import backend.backend.enums.StaffPosition;
 import backend.backend.mapper.TripInfoMapper;
 import backend.backend.repository.RouteRepository;
 import backend.backend.repository.TripInfoRepository;
+import backend.backend.repository.TripStaffRepository;
 import backend.backend.repository.VehicleRepository;
 import lombok.RequiredArgsConstructor;
 
@@ -24,7 +28,11 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 @Transactional
 public class TripInfoService {
+    private static final List<StaffPosition> TRIP_STAFF_POSITIONS =
+            List.of(StaffPosition.DRIVER, StaffPosition.BUS_ASSISTANT);
+
     private final TripInfoRepository tripInfoRepository;
+    private final TripStaffRepository tripStaffRepository;
     private final RouteRepository routeRepository;
     private final VehicleRepository vehicleRepository;
     private final TripInfoMapper tripInfoMapper;
@@ -32,6 +40,14 @@ public class TripInfoService {
     @Transactional(readOnly = true)
     public List<TripDTO> getAllTrips() {
         return tripInfoRepository.findAll()
+                .stream()
+                .map(tripInfoMapper::toDTO)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<TripDTO> getAssignedTrips(Long userId) {
+        return tripStaffRepository.findAssignedTrips(userId, TRIP_STAFF_POSITIONS)
                 .stream()
                 .map(tripInfoMapper::toDTO)
                 .toList();
@@ -97,6 +113,16 @@ public class TripInfoService {
         trip.setTicketPrice(dto.getTicketPrice());
         trip.setStatus(dto.getStatus());
         return tripInfoMapper.toDTO(tripInfoRepository.save(trip));
+    }
+
+    public List<ComboboxResponse> getAvailableTrips() {
+        return tripInfoRepository.findAvailableTrips(LocalDateTime.now())
+                .stream()
+                .map(trip -> new ComboboxResponse(
+                        trip.getId().toString(),
+                        trip.getRoute().getId() + " - " + trip.getDepartureTime()
+                ))
+                .toList();
     }
 
     public void deleteTrip(Long id) {

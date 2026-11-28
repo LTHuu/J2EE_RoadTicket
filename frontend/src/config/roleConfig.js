@@ -46,16 +46,35 @@ export const roleConfig = {
     },
   },
 
-  DRIVER: {
+  STAFF: {
     layout: "operations",
-    homePath: "/operations",
+    homePath: "/operations/my-trips",
     navbar: {
       theme: {
         primary: "#16805D",
-        background: "#60c375",
+        background: "#FFFFFF",
       },
       items: [
-        { label: "Tổng quan", path: "/operations" },
+        { label: "Chuyến được phân công", path: "/operations/my-trips" },
+      ],
+      showLogin: false,
+      showTicketLookup: false,
+    },
+    footer: {
+      visible: false,
+      variant: "none",
+    },
+  },
+
+  DRIVER: {
+    layout: "operations",
+    homePath: "/operations/my-trips",
+    navbar: {
+      theme: {
+        primary: "#16805D",
+        background: "#FFFFFF",
+      },
+      items: [
         { label: "Chuyến được phân công", path: "/operations/my-trips" },
       ],
       showLogin: false,
@@ -69,15 +88,14 @@ export const roleConfig = {
 
   CONDUCTOR: {
     layout: "operations",
-    homePath: "/operations",
+    homePath: "/operations/my-trips",
     navbar: {
       theme: {
         primary: "#16805D",
         background: "#FFFFFF",
       },
       items: [
-        { label: "Tổng quan", path: "/operations" },
-        { label: "Hành khách", path: "/operations/passengers" },
+        { label: "Chuyến được phân công", path: "/operations/my-trips" },
       ],
       showLogin: false,
       showTicketLookup: false,
@@ -102,6 +120,26 @@ export const roleConfig = {
         { label: "Xe", path: "/operations/vehicles" },
         { label: "Nhân sự", path: "/operations/staff" },
         { label: "Nhà xe", path: "/operations/BusCompanies" },
+        { label: "Vé", path: "/operations/tickets" },
+      ],
+      showLogin: false,
+      showTicketLookup: false,
+    },
+    footer: {
+      visible: false,
+      variant: "none",
+    },
+  },
+
+  BUSCOMPANY: {
+    layout: "operations",
+    homePath: "/operations/tickets",
+    navbar: {
+      theme: {
+        primary: "#16805D",
+        background: "#FFFFFF",
+      },
+      items: [
         { label: "Vé", path: "/operations/tickets" },
       ],
       showLogin: false,

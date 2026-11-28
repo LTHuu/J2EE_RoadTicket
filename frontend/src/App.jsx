@@ -8,6 +8,7 @@ import CompanyTicketManager from "./features/company/pages/CompanyTicketManager"
 import LoginPage from "./features/auth/pages/Login.jsx";
 import RegisterPage from "./features/auth/pages/Register.jsx";
 import TicketList from "./features/tickets/pages/TicketList.jsx";
+import AssignedTripsPage from "./features/trips/pages/AssignedTrips.jsx";
 import UserManagement from "./features/admin/pages/UserManagement.jsx";
 import CompanyManagement from "./features/admin/pages/CompanyManagement.jsx";
 import TripManagement from "./features/admin/pages/TripManagement.jsx";
@@ -19,6 +20,8 @@ import {
 
 export default function App() {
   const [session, setSession] = useState(getAuthSession);
+  const isStaff = ["STAFF", "DRIVER", "CONDUCTOR"].includes(session?.role);
+  const isBusCompany = session?.role === "BUSCOMPANY";
   const user = session
     ? {
         role: session.role,
@@ -41,31 +44,113 @@ export default function App() {
 
       <main>
         <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/bus-companies" element={<BusCompanyPage />} />
-          <Route path="/admin" element={
-            <AdminRoute><Navigate to="/admin/users" replace /></AdminRoute>
-          } />
-          <Route path="/admin/users" element={
-            <AdminRoute><UserManagement /></AdminRoute>
-          } />
-          <Route path="/admin/companies" element={
-            <AdminRoute><CompanyManagement /></AdminRoute>
-          } />
-          <Route path="/admin/trips" element={
-            <AdminRoute><TripManagement /></AdminRoute>
-          } />
-          <Route path="/admin/vehicles" element={
-            <AdminRoute><VehicleManagement /></AdminRoute>
-          } />
-          <Route path="/admin/tickets" element={
-            <AdminRoute><TicketList /></AdminRoute>
-          } />
           <Route
-            path="/bus-companies/:id"
-            element={<BusCompanyProfilePage />}
+            path="/"
+            element={
+              isStaff ? (
+                <Navigate to="/operations/my-trips" replace />
+              ) : isBusCompany ? (
+                <Navigate to="/operations/tickets" replace />
+              ) : (
+                <HomePage />
+              )
+            }
           />
-          <Route path="/company/tickets" element={<CompanyTicketManager />} />
+          <Route path="/bus-companies" element={<BusCompanyPage />} />
+          {/* Admin routes */}
+<Route
+  path="/admin"
+  element={
+    <AdminRoute>
+      <Navigate to="/admin/users" replace />
+    </AdminRoute>
+  }
+/>
+
+<Route
+  path="/admin/users"
+  element={
+    <AdminRoute>
+      <UserManagement />
+    </AdminRoute>
+  }
+/>
+
+<Route
+  path="/admin/companies"
+  element={
+    <AdminRoute>
+      <CompanyManagement />
+    </AdminRoute>
+  }
+/>
+
+<Route
+  path="/admin/trips"
+  element={
+    <AdminRoute>
+      <TripManagement />
+    </AdminRoute>
+  }
+/>
+
+<Route
+  path="/admin/vehicles"
+  element={
+    <AdminRoute>
+      <VehicleManagement />
+    </AdminRoute>
+  }
+/>
+
+<Route
+  path="/admin/tickets"
+  element={
+    <AdminRoute>
+      <TicketList role="ADMIN" />
+    </AdminRoute>
+  }
+/>
+
+{/* Bus company routes */}
+<Route
+  path="/bus-companies/:id"
+  element={<BusCompanyProfilePage />}
+/>
+
+<Route
+  path="/company/tickets"
+  element={
+    isBusCompany ? (
+      <CompanyTicketManager />
+    ) : (
+      <Navigate to={session ? "/" : "/login"} replace />
+    )
+  }
+/>
+
+<Route
+  path="/operations/tickets"
+  element={
+    isBusCompany ? (
+      <TicketList role="BUSCOMPANY" />
+    ) : (
+      <Navigate to={session ? "/" : "/login"} replace />
+    )
+  }
+/>
+
+{/* Staff routes */}
+<Route
+  path="/operations/my-trips"
+  element={
+    isStaff ? (
+      <AssignedTripsPage />
+    ) : (
+      <Navigate to={session ? "/" : "/login"} replace />
+    )
+  }
+/>
           <Route
             path="/login"
             element={<LoginPage onAuthenticated={setSession} />}
