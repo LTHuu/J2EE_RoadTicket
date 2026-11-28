@@ -62,7 +62,7 @@ public class TicketService {
             return List.of();
         }
 
-        return ticketRepository.findAllByTrip_Vehicle_BusCompany_IdIn(busCompanyIds)
+        return ticketRepository.findAllByBusCompanyIds(busCompanyIds)
                 .stream()
                 .map(ticketMapper::toDTO)
                 .toList();
@@ -142,6 +142,12 @@ public class TicketService {
         ticket.setStatus(dto.getStatus());
         ticket.setPickupLocation(dto.getPickupLocation());
         ticket.setDropoffLocation(dto.getDropoffLocation());
+        return ticketMapper.toDTO(ticketRepository.save(ticket));
+    }
+
+    public TicketDTO updateTicketStatus(Long id, TicketStatus status) {
+        Ticket ticket = findTicket(id);
+        ticket.setStatus(status);
         return ticketMapper.toDTO(ticketRepository.save(ticket));
     }
 
@@ -247,7 +253,7 @@ public class TicketService {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Ticket not found");
         }
 
-        return ticketRepository.findByIdAndTrip_Vehicle_BusCompany_IdIn(ticketId, busCompanyIds)
+        return ticketRepository.findByIdAndBusCompanyIds(ticketId, busCompanyIds)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Ticket not found"));
     }
 

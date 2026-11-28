@@ -131,6 +131,26 @@ export const roleConfig = {
     },
   },
 
+  BUSCOMPANY: {
+    layout: "operations",
+    homePath: "/operations/tickets",
+    navbar: {
+      theme: {
+        primary: "#16805D",
+        background: "#FFFFFF",
+      },
+      items: [
+        { label: "Vé", path: "/operations/tickets" },
+      ],
+      showLogin: false,
+      showTicketLookup: false,
+    },
+    footer: {
+      visible: false,
+      variant: "none",
+    },
+  },
+
   ADMIN: {
     layout: "admin",
     homePath: "/admin",

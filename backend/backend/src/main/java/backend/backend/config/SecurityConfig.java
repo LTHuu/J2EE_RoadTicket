@@ -48,6 +48,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/bus-companies/**").permitAll()
                         .requestMatchers("/api/bus-company/tickets/*/status").hasAnyRole("ADMIN", "BUSCOMPANY")
                         .requestMatchers("/api/bus-company/**").hasRole("BUSCOMPANY")
+                        .requestMatchers(HttpMethod.PUT, "/api/tickets/*/status").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(resourceServer -> resourceServer
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(

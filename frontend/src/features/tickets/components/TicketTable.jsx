@@ -94,13 +94,15 @@ function TicketTable({
                     Xem
                   </button>
 
-                  <button
-                    type="button"
-                    className="ticket-action-btn delete"
-                    onClick={() => onDelete?.(ticket)}
-                  >
-                    Xóa
-                  </button>
+                  {onDelete && (
+                    <button
+                      type="button"
+                      className="ticket-action-btn delete"
+                      onClick={() => onDelete(ticket)}
+                    >
+                      Xóa
+                    </button>
+                  )}
                 </div>
               </td>
             </tr>

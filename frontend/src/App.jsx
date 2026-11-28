@@ -15,6 +15,7 @@ import {
 export default function App() {
   const [session, setSession] = useState(getAuthSession);
   const isStaff = ["STAFF", "DRIVER", "CONDUCTOR"].includes(session?.role);
+  const isBusCompany = session?.role === "BUSCOMPANY";
   const user = session
     ? {
         role: session.role,
@@ -38,13 +39,34 @@ export default function App() {
             element={
               isStaff ? (
                 <Navigate to="/operations/my-trips" replace />
+              ) : isBusCompany ? (
+                <Navigate to="/operations/tickets" replace />
               ) : (
                 <HomePage />
               )
             }
           />
           <Route path="/bus-companies" element={<BusCompanyPage />} />
-          <Route path="/admin/tickets" element={<TicketList />} />
+          <Route
+            path="/admin/tickets"
+            element={
+              session?.role === "ADMIN" ? (
+                <TicketList role="ADMIN" />
+              ) : (
+                <Navigate to={session ? "/" : "/login"} replace />
+              )
+            }
+          />
+          <Route
+            path="/operations/tickets"
+            element={
+              isBusCompany ? (
+                <TicketList role="BUSCOMPANY" />
+              ) : (
+                <Navigate to={session ? "/" : "/login"} replace />
+              )
+            }
+          />
           <Route
             path="/operations/my-trips"
             element={

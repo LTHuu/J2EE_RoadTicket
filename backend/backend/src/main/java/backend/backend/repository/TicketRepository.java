@@ -16,11 +16,23 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
 
     List<Ticket> findAllByTrip_Id(Long tripId);
 
-    List<Ticket> findAllByTrip_Vehicle_BusCompany_IdIn(Collection<Long> busCompanyIds);
+     @Query("""
+          SELECT t FROM Ticket t
+          WHERE t.trip.vehicle.busCompany.id IN :busCompanyIds
+          """)
+     List<Ticket> findAllByBusCompanyIds(
+          @Param("busCompanyIds") Collection<Long> busCompanyIds
+     );
 
-    Optional<Ticket> findByIdAndTrip_Vehicle_BusCompany_IdIn(
-            Long id,
-            Collection<Long> busCompanyIds);
+     @Query("""
+          SELECT t FROM Ticket t
+          WHERE t.id = :id
+               AND t.trip.vehicle.busCompany.id IN :busCompanyIds
+          """)
+     Optional<Ticket> findByIdAndBusCompanyIds(
+          @Param("id") Long id,
+          @Param("busCompanyIds") Collection<Long> busCompanyIds
+     );
 
     @Query("""
             SELECT t FROM Ticket t
