@@ -12,6 +12,14 @@ import backend.backend.entity.TripStaff;
 import backend.backend.enums.StaffPosition;
 
 public interface TripStaffRepository extends JpaRepository<TripStaff, Long> {
+    List<TripStaff> findAllByTrip_Id(Long tripId);
+
+    List<TripStaff> findAllByStaff_Id(Long userCompanyId);
+
+    boolean existsByTrip_IdAndStaff_Id(Long tripId, Long userCompanyId);
+
+    boolean existsByTrip_IdAndStaff_IdAndIdNot(Long tripId, Long userCompanyId, Long id);
+
     @Query("""
             SELECT CASE WHEN COUNT(ts) > 0 THEN true ELSE false END
             FROM TripStaff ts

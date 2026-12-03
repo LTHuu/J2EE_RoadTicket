@@ -1,4 +1,9 @@
 .vscode/
 .env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
 backend/backend/src/main/resources/application.properties
 backend/backend/src/main/resources/application-local.properties

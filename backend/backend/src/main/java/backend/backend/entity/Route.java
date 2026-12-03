@@ -32,4 +32,8 @@ public class Route {
 
     @Column(nullable = false)
     private Boolean active = true;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "bus_company_id")
+    private BusCompany busCompany;
 }

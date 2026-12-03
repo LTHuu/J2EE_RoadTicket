@@ -218,9 +218,9 @@ export default function AdminCrudPage({
                   <label key={field.name} className={`admin-form-field ${field.fullWidth ? "full-width" : ""}`}>
                     <span>{field.label}</span>
                     {field.type === "textarea" ? (
-                      <textarea name={field.name} value={form[field.name]} onChange={handleChange} required={field.required} placeholder={field.placeholder} />
+                      <textarea name={field.name} value={form[field.name]} onChange={handleChange} required={field.required || (modal.mode === "create" && field.requiredOnCreate)} placeholder={field.placeholder} />
                     ) : field.options ? (
-                      <select name={field.name} value={form[field.name]} onChange={handleChange} required={field.required}>
+                      <select name={field.name} value={form[field.name]} onChange={handleChange} required={field.required || (modal.mode === "create" && field.requiredOnCreate)}>
                         <option value="">-- Chọn --</option>
                         {field.options.map((option) => (
                           <option key={typeof option === "string" ? option : option.value}
@@ -233,8 +233,8 @@ export default function AdminCrudPage({
                       <input type="checkbox" name={field.name} checked={Boolean(form[field.name])} onChange={handleChange} />
                     ) : (
                       <input type={field.type || "text"} name={field.name} value={form[field.name]}
-                        onChange={handleChange} required={field.required} placeholder={field.placeholder}
-                        min={field.min} step={field.step} />
+                        onChange={handleChange} required={field.required || (modal.mode === "create" && field.requiredOnCreate)} placeholder={field.placeholder}
+                        min={field.min} step={field.step} minLength={field.minLength} maxLength={field.maxLength} />
                     )}
                   </label>
                 ))}

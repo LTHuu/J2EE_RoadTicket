@@ -3,6 +3,7 @@ package backend.backend.repository;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import java.time.LocalDateTime;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
@@ -59,17 +60,45 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
             @Param("pickupLocation") String pickupLocation,
             @Param("dropoffLocation") String dropoffLocation);
 
-    boolean existsByTripIdAndSeatIdAndStatusIn(
-            Long tripId,
-            Long seatId,
-            Collection<TicketStatus> statuses);
+    @Query("""
+            SELECT CASE WHEN COUNT(t) > 0 THEN true ELSE false END
+            FROM Ticket t
+            WHERE t.seat.id = :seatId
+              AND t.status IN :statuses
+              AND t.trip.departureTime > :after
+              AND (t.booking.status <> 'PENDING'
+                   OR t.booking.expiresAt IS NULL
+                   OR t.booking.expiresAt > :after)
+            """)
+    boolean existsFutureTicketForSeat(
+            @Param("seatId") Long seatId,
+            @Param("statuses") Collection<TicketStatus> statuses,
+            @Param("after") LocalDateTime after);
 
-    @Query(value = "SELECT * FROM tickets WHERE trip_id = :tripId AND status <> 'CANCELLED'", nativeQuery = true)
-    List<Ticket> findActiveTicketsByTripId(@Param("tripId") Long tripId);
+    @Query("""
+            SELECT t FROM Ticket t
+            WHERE t.trip.id = :tripId
+              AND t.status <> 'CANCELLED'
+              AND (t.booking.status <> 'PENDING'
+                   OR t.booking.expiresAt IS NULL
+                   OR t.booking.expiresAt > :now)
+            """)
+    List<Ticket> findActiveTicketsByTripId(
+            @Param("tripId") Long tripId,
+            @Param("now") LocalDateTime now);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("SELECT t FROM Ticket t WHERE t.trip.id = :tripId AND t.seat.id = :seatId AND t.status <> 'CANCELLED'")
+    @Query("""
+            SELECT t FROM Ticket t
+            WHERE t.trip.id = :tripId
+              AND t.seat.id = :seatId
+              AND t.status <> 'CANCELLED'
+              AND (t.booking.status <> 'PENDING'
+                   OR t.booking.expiresAt IS NULL
+                   OR t.booking.expiresAt > :now)
+            """)
     Optional<Ticket> lockActiveTicketByTripAndSeat(
             @Param("tripId") Long tripId,
-            @Param("seatId") Long seatId);
+            @Param("seatId") Long seatId,
+            @Param("now") LocalDateTime now);
 }

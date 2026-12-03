@@ -15,5 +15,7 @@ public interface VehicleMapper {
 
     @Mapping(source = "busCompany.id", target = "busCompanyId")
     @Mapping(source = "busCompany.name", target = "busCompanyName")
+    @Mapping(target = "activeSeatCount", ignore = true)
+    @Mapping(target = "totalSeatCount", ignore = true)
     VehicleDTO toDTO(Vehicle vehicle);
 }

@@ -25,6 +25,7 @@ public class VehicleService {
     private final VehicleRepository vehicleRepository;
     private final BusCompanyRepository busCompanyRepository;
     private final VehicleMapper vehicleMapper;
+    private final VehicleSeatService vehicleSeatService;
 
     @Transactional(readOnly = true)
     public List<VehicleDTO> getAllVehicles() {
@@ -58,6 +59,7 @@ public class VehicleService {
         Vehicle vehicle = vehicleMapper.toEntity(dto);
         vehicle.setBusCompany(findBusCompany(dto.getBusCompanyId()));
         Vehicle savedVehicle = vehicleRepository.save(vehicle);
+        vehicleSeatService.ensureSeatsForCapacity(savedVehicle);
         return vehicleMapper.toDTO(savedVehicle);
     }
 
@@ -70,6 +72,7 @@ public class VehicleService {
         vehicle.setSeatCapacity(dto.getSeatCapacity());
         vehicle.setActive(dto.isActive());
         Vehicle updatedVehicle = vehicleRepository.save(vehicle);
+        vehicleSeatService.ensureSeatsForCapacity(updatedVehicle);
         return vehicleMapper.toDTO(updatedVehicle);
     }
 

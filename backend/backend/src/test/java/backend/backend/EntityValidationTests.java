@@ -3,6 +3,8 @@ package backend.backend;
 import backend.backend.entity.StopPoint;
 import backend.backend.entity.TripInfo;
 import backend.backend.entity.Vehicle;
+import backend.backend.dto.user.UserAddDTO;
+import backend.backend.enums.UserRole;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import jakarta.validation.ValidatorFactory;
@@ -61,6 +63,18 @@ class EntityValidationTests {
         assertFalse(VALIDATOR.validateProperty(vehicle, "seatCapacity").isEmpty());
         vehicle.setSeatCapacity(40);
         assertTrue(VALIDATOR.validateProperty(vehicle, "seatCapacity").isEmpty());
+    }
+
+    @Test
+    void adminUserRequestAcceptsOptionalPhoneAndValidatesRole() {
+        UserAddDTO dto = new UserAddDTO();
+        dto.setUsername("new-user");
+        dto.setEmail("new-user@example.com");
+        dto.setPassword("Password123");
+        dto.setPhone("");
+        dto.setRole(UserRole.STAFF);
+
+        assertTrue(VALIDATOR.validate(dto).isEmpty());
     }
 
     @Test

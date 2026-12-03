@@ -2,6 +2,7 @@ package backend.backend.config;
 
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
+import java.nio.charset.StandardCharsets;
 
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -21,7 +22,17 @@ import com.nimbusds.jose.jwk.source.ImmutableSecret;
 public class JwtConfig {
 
     @Bean
-    public SecretKey jwtSecretKey() {
+    public SecretKey jwtSecretKey(JwtProperties jwtProperties) {
+        String configuredSecret = jwtProperties.getSecret();
+        if (configuredSecret != null && !configuredSecret.isBlank()) {
+            byte[] configuredKey = configuredSecret.getBytes(StandardCharsets.UTF_8);
+            if (configuredKey.length < 32) {
+                throw new IllegalStateException(
+                        "JWT_SECRET must be at least 32 bytes long.");
+            }
+            return new SecretKeySpec(configuredKey, "HmacSHA256");
+        }
+
         byte[] keyBytes = new byte[32];
 
         new java.security.SecureRandom().nextBytes(keyBytes);

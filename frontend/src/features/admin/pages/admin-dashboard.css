@@ -1,0 +1,233 @@
+.admin-dashboard {
+  min-height: 100%;
+  padding: 30px;
+  background: #f8fafc;
+  color: #1e293b;
+}
+
+.admin-dashboard-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.admin-dashboard-header h1 {
+  margin: 4px 0 7px;
+  color: #0f172a;
+  font-size: 28px;
+}
+
+.admin-dashboard-header p {
+  margin: 0;
+  color: #64748b;
+}
+
+.admin-dashboard-eyebrow {
+  color: #2563eb !important;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+}
+
+.admin-dashboard-refresh,
+.admin-dashboard-error button {
+  border: 0;
+  border-radius: 8px;
+  padding: 11px 16px;
+  background: #2563eb;
+  color: #fff;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.admin-dashboard-refresh:disabled,
+.admin-dashboard-error button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.admin-dashboard-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+  padding: 12px 14px;
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.admin-dashboard-stats {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.admin-dashboard-card {
+  display: grid;
+  gap: 9px;
+  min-height: 126px;
+  padding: 18px;
+  border: 1px solid #e2e8f0;
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 6px 20px rgb(15 23 42 / 4%);
+}
+
+.admin-dashboard-card > span {
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.admin-dashboard-card strong {
+  color: #0f172a;
+  font-size: 29px;
+  line-height: 1;
+}
+
+.admin-dashboard-card small {
+  color: #64748b;
+  font-size: 11px;
+}
+
+.admin-dashboard-card.users { border-top: 3px solid #2563eb; }
+.admin-dashboard-card.companies { border-top: 3px solid #0891b2; }
+.admin-dashboard-card.trips { border-top: 3px solid #7c3aed; }
+.admin-dashboard-card.vehicles { border-top: 3px solid #16a34a; }
+.admin-dashboard-card.tickets { border-top: 3px solid #ea580c; }
+
+.admin-dashboard-content {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(250px, 1fr);
+  gap: 18px;
+}
+
+.admin-dashboard-panel {
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 6px 20px rgb(15 23 42 / 4%);
+}
+
+.admin-dashboard-panel > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 18px 20px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.admin-dashboard-panel h2 {
+  margin: 0;
+  color: #172033;
+  font-size: 17px;
+}
+
+.admin-dashboard-panel header p {
+  margin: 6px 0 0;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.admin-dashboard-panel a {
+  color: #2563eb;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.admin-dashboard-panel a:hover {
+  text-decoration: underline;
+}
+
+.admin-dashboard-table-wrap {
+  overflow-x: auto;
+}
+
+.admin-dashboard-table {
+  width: 100%;
+  border-collapse: collapse;
+  white-space: nowrap;
+  font-size: 12px;
+}
+
+.admin-dashboard-table th,
+.admin-dashboard-table td {
+  padding: 13px 16px;
+  border-bottom: 1px solid #f1f5f9;
+  text-align: left;
+}
+
+.admin-dashboard-table th {
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 11px;
+}
+
+.admin-dashboard-empty {
+  padding: 36px 20px;
+  color: #64748b;
+  text-align: center;
+  font-size: 13px;
+}
+
+.admin-dashboard-links {
+  padding-bottom: 8px;
+}
+
+.admin-dashboard-links h2 {
+  padding: 18px 20px 10px;
+}
+
+.admin-dashboard-links a {
+  display: flex;
+  justify-content: space-between;
+  padding: 13px 20px;
+  border-top: 1px solid #f1f5f9;
+  color: #334155;
+  font-size: 13px;
+}
+
+.admin-dashboard-links a span {
+  color: #2563eb;
+  font-size: 17px;
+}
+
+@media (max-width: 1000px) {
+  .admin-dashboard-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .admin-dashboard {
+    padding: 18px;
+  }
+
+  .admin-dashboard-content {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-dashboard-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .admin-dashboard-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .admin-dashboard-stats {
+    grid-template-columns: 1fr;
+  }
+}

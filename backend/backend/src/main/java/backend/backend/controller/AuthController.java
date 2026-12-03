@@ -9,6 +9,9 @@ import backend.backend.service.AuthService;
 import backend.backend.service.EmailVerificationService;
 import backend.backend.service.GoogleAuthService;
 import backend.backend.dto.GoogleRegisterDTO;
+import backend.backend.dto.user.UserDTO;
+import backend.backend.dto.user.UserUpdateDTO;
+import backend.backend.service.UserService;
 import backend.backend.mapper.UserMapper;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -28,6 +31,7 @@ public class AuthController {
     private final AuthService authService;
     private final GoogleAuthService googleAuthService;
     private final UserMapper userMapper;
+    private final UserService userService;
 
     @PostMapping("/register")
     public ResponseEntity<Map<String, String>> register(
@@ -73,10 +77,28 @@ public class AuthController {
     }
 
     @GetMapping("/me")
-    public CurrentUserResponse currentUser(
+    public UserDTO currentUser(
             @AuthenticationPrincipal Jwt jwt) {
+        Object userIdClaim = jwt.getClaim("userId");
+        if (!(userIdClaim instanceof Number number)) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.UNAUTHORIZED,
+                    "Invalid access token");
+        }
+        return userService.getUserById(number.longValue());
+    }
 
-        return userMapper.toCurrentUserResponse(jwt);
+    @PutMapping("/me")
+    public UserDTO updateCurrentUser(
+            @AuthenticationPrincipal Jwt jwt,
+            @Valid @RequestBody UserUpdateDTO request) {
+        Object userIdClaim = jwt.getClaim("userId");
+        if (!(userIdClaim instanceof Number number)) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.UNAUTHORIZED,
+                    "Invalid access token");
+        }
+        return userService.updateUser(number.longValue(), request);
     }
 
 }

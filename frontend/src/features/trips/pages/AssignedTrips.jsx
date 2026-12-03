@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import {
   getMyAssignedTrips,
   getTripStopPoints,
+  getAssignedTripPassengers,
+  updatePassengerCheckIn,
 } from "../api.js";
 import "./assigned-trips.css";
 
@@ -34,6 +36,8 @@ export default function AssignedTripsPage() {
   const [tripsError, setTripsError] = useState("");
   const [stopsLoading, setStopsLoading] = useState(false);
   const [stopsError, setStopsError] = useState("");
+  const [passengers, setPassengers] = useState([]);
+  const [passengersLoading, setPassengersLoading] = useState(false);
 
   async function loadTrips() {
     setTripsLoading(true);
@@ -56,6 +60,7 @@ export default function AssignedTripsPage() {
   useEffect(() => {
     if (!selectedTrip) {
       setStopPoints([]);
+      setPassengers([]);
       setStopsError("");
       setStopsLoading(false);
       return undefined;
@@ -65,6 +70,7 @@ export default function AssignedTripsPage() {
     setStopPoints([]);
     setStopsError("");
     setStopsLoading(true);
+    setPassengersLoading(true);
 
     getTripStopPoints(selectedTrip.id)
       .then((data) => {
@@ -83,10 +89,39 @@ export default function AssignedTripsPage() {
         }
       });
 
+    getAssignedTripPassengers(selectedTrip.id)
+      .then((data) => {
+        if (!cancelled) setPassengers(Array.isArray(data) ? data : []);
+      })
+      .catch(() => {
+        if (!cancelled) setPassengers([]);
+      })
+      .finally(() => {
+        if (!cancelled) setPassengersLoading(false);
+      });
+
     return () => {
       cancelled = true;
     };
   }, [selectedTrip?.id, stopsRefreshKey]);
+
+  async function handleCheckIn(ticketId, checkedIn) {
+    if (!selectedTrip) return;
+    try {
+      const updated = await updatePassengerCheckIn(
+        selectedTrip.id,
+        ticketId,
+        checkedIn,
+      );
+      setPassengers((current) =>
+        current.map((passenger) =>
+          passenger.ticketId === ticketId ? updated : passenger,
+        ),
+      );
+    } catch (error) {
+      window.alert(error.message || "Không thể cập nhật check-in.");
+    }
+  }
 
   return (
     <section className="assigned-trips-page">
@@ -209,6 +244,50 @@ export default function AssignedTripsPage() {
                   ))}
                 </ol>
               )}
+
+              <div style={{ marginTop: "24px" }}>
+                <h2>Hành khách theo chuyến</h2>
+                {passengersLoading ? (
+                  <p className="assigned-trips-message">Đang tải hành khách...</p>
+                ) : passengers.length === 0 ? (
+                  <p className="assigned-trips-message">Chưa có hành khách.</p>
+                ) : (
+                  <div style={{ display: "grid", gap: "10px" }}>
+                    {passengers.map((passenger) => (
+                      <label
+                        key={passenger.ticketId}
+                        style={{
+                          display: "grid",
+                          gridTemplateColumns: "auto 1fr",
+                          gap: "12px",
+                          alignItems: "center",
+                          border: "1px solid #e2e8f0",
+                          borderRadius: "10px",
+                          padding: "12px",
+                        }}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={passenger.checkedIn}
+                          onChange={(event) =>
+                            handleCheckIn(
+                              passenger.ticketId,
+                              event.target.checked,
+                            )
+                          }
+                        />
+                        <div>
+                          <strong>{passenger.passengerName}</strong>
+                          <div>Ghế {passenger.seatNumber} · {passenger.passengerPhone || "Không có số điện thoại"}</div>
+                          {passenger.pickupLocation && (
+                            <small>Điểm đón: {passenger.pickupLocation}</small>
+                          )}
+                        </div>
+                      </label>
+                    ))}
+                  </div>
+                )}
+              </div>
             </>
           )}
         </section>

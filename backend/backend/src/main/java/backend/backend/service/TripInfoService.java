@@ -1,7 +1,9 @@
 package backend.backend.service;
 
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -11,17 +13,22 @@ import org.springframework.web.server.ResponseStatusException;
 import backend.backend.dto.ComboboxResponse;
 import backend.backend.dto.trip.TripCreateDTO;
 import backend.backend.dto.trip.TripDTO;
+import backend.backend.dto.trip.PublicTripDTO;
 import backend.backend.dto.trip.TripSearchDTO;
 import backend.backend.dto.trip.TripUpdateDTO;
 import backend.backend.entity.Route;
 import backend.backend.entity.TripInfo;
 import backend.backend.entity.Vehicle;
+import backend.backend.entity.Ticket;
 import backend.backend.enums.StaffPosition;
+import backend.backend.enums.TicketStatus;
 import backend.backend.mapper.TripInfoMapper;
 import backend.backend.repository.RouteRepository;
+import backend.backend.repository.SeatRepository;
 import backend.backend.repository.TripInfoRepository;
 import backend.backend.repository.TripStaffRepository;
 import backend.backend.repository.VehicleRepository;
+import backend.backend.repository.TicketRepository;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -35,6 +42,8 @@ public class TripInfoService {
     private final TripStaffRepository tripStaffRepository;
     private final RouteRepository routeRepository;
     private final VehicleRepository vehicleRepository;
+    private final SeatRepository seatRepository;
+    private final TicketRepository ticketRepository;
     private final TripInfoMapper tripInfoMapper;
 
     @Transactional(readOnly = true)
@@ -51,6 +60,57 @@ public class TripInfoService {
                 .stream()
                 .map(tripInfoMapper::toDTO)
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<Map<String, Object>> getAssignedTripPassengers(Long userId, Long tripId) {
+        validateAssignedTrip(userId, tripId);
+        return ticketRepository.findAllByTrip_Id(tripId).stream()
+                .filter(ticket -> ticket.getStatus() != TicketStatus.CANCELLED)
+                .map(this::toPassengerMap)
+                .toList();
+    }
+
+    public Map<String, Object> updatePassengerCheckIn(
+            Long userId, Long tripId, Long ticketId, boolean checkedIn) {
+        validateAssignedTrip(userId, tripId);
+        Ticket ticket = ticketRepository.findById(ticketId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Không tìm thấy vé"));
+        if (!ticket.getTrip().getId().equals(tripId)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Vé không thuộc chuyến này");
+        }
+        if (ticket.getStatus() == TicketStatus.CANCELLED) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT, "Vé đã bị hủy");
+        }
+        ticket.setStatus(checkedIn ? TicketStatus.USED : TicketStatus.CONFIRMED);
+        ticketRepository.save(ticket);
+        return toPassengerMap(ticket);
+    }
+
+    private void validateAssignedTrip(Long userId, Long tripId) {
+        boolean assigned = tripStaffRepository.hasActiveAssignment(
+                tripId, userId, TRIP_STAFF_POSITIONS);
+        if (!assigned) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN, "Bạn không được phân công vào chuyến này");
+        }
+    }
+
+    private Map<String, Object> toPassengerMap(Ticket ticket) {
+        Map<String, Object> item = new HashMap<>();
+        item.put("ticketId", ticket.getId());
+        item.put("ticketCode", ticket.getTicketCode());
+        item.put("passengerName", ticket.getPassenger().getFullName());
+        item.put("passengerPhone", ticket.getPassenger().getPhone());
+        item.put("seatNumber", ticket.getSeat().getSeatNumber());
+        item.put("pickupLocation", ticket.getPickupLocation());
+        item.put("dropoffLocation", ticket.getDropoffLocation());
+        item.put("status", ticket.getStatus());
+        item.put("checkedIn", ticket.getStatus() == TicketStatus.USED);
+        return item;
     }
 
     @Transactional(readOnly = true)
@@ -122,6 +182,41 @@ public class TripInfoService {
                         trip.getId().toString(),
                         trip.getRoute().getId() + " - " + trip.getDepartureTime()
                 ))
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<PublicTripDTO> getPublicAvailableTrips() {
+        LocalDateTime now = LocalDateTime.now();
+        return tripInfoRepository.findAvailableTrips(now)
+                .stream()
+                .map(trip -> {
+                    Vehicle vehicle = trip.getVehicle();
+                    var company = vehicle.getBusCompany();
+                    int availableSeats = seatRepository.findAvailableSeats(
+                            vehicle.getId(), trip.getId(), now).size();
+                    int totalSeats = seatRepository
+                            .findActiveSeatsByVehicleId(vehicle.getId()).size();
+
+                    PublicTripDTO dto = new PublicTripDTO();
+                    dto.setId(trip.getId());
+                    dto.setDepartureLocation(trip.getRoute().getDepartureLocation());
+                    dto.setArrivalLocation(trip.getRoute().getArrivalLocation());
+                    dto.setDepartureTime(trip.getDepartureTime());
+                    dto.setArrivalTime(trip.getArrivalTime());
+                    dto.setTicketPrice(trip.getTicketPrice());
+                    dto.setStatus(trip.getStatus());
+                    dto.setVehicleName(vehicle.getName());
+                    dto.setVehicleType(vehicle.getType().name());
+                    dto.setLicensePlate(vehicle.getLicensePlate());
+                    dto.setCompanyName(company.getName());
+                    dto.setCompanyLogoUrl(company.getLogoUrl());
+                    dto.setCompanyCoverUrl(company.getCoverUrl());
+                    dto.setCompanyHotline(company.getHotline());
+                    dto.setTotalSeats(totalSeats);
+                    dto.setAvailableSeats(availableSeats);
+                    return dto;
+                })
                 .toList();
     }
 

@@ -45,6 +45,17 @@ public class UBComService {
     }
 
     @Transactional(readOnly = true)
+    public List<UBComDTO> getMyCompanyLinks(String email) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Không tìm thấy người dùng"));
+        return ubComRepository.findAllByUser_IdAndActiveTrue(user.getId())
+                .stream()
+                .map(ubComMapper::toDTO)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
     public List<UBComDTO> search(UBComSearchDTO dto) {
         String searchText = dto.getSearchText();
         if (searchText != null && searchText.isBlank()) {
@@ -64,9 +75,10 @@ public class UBComService {
 
     public UBComDTO add(UBComAddDTO dto) {
         User user = findUser(dto.getUserId());
-        ensureStaffRole(user);
+        ensureAssignableRole(user);
         BusCompany busCompany = findBusCompany(dto.getBusCompanyId());
         ensureUnique(user.getId(), busCompany.getId(), null);
+        ensureBusCompanyAccountHasSingleCompany(user, null);
 
         User_BusCom entity = ubComMapper.toEntity(dto);
         entity.setUser(user);
@@ -81,9 +93,10 @@ public class UBComService {
     public UBComDTO update(Long id, UBComUpdateDTO dto) {
         User_BusCom entity = findById(id);
         User user = findUser(dto.getUserId());
-        ensureStaffRole(user);
+        ensureAssignableRole(user);
         BusCompany busCompany = findBusCompany(dto.getBusCompanyId());
         ensureUnique(user.getId(), busCompany.getId(), id);
+        ensureBusCompanyAccountHasSingleCompany(user, id);
 
         entity.setUser(user);
         entity.setBusCompany(busCompany);
@@ -115,10 +128,24 @@ public class UBComService {
                         "Không tìm thấy công ty xe"));
     }
 
-    private void ensureStaffRole(User user) {
-        if (user.getRole() != UserRole.STAFF) {
+    private void ensureAssignableRole(User user) {
+        if (user.getRole() != UserRole.STAFF && user.getRole() != UserRole.BUSCOMPANY) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "Chỉ người dùng có vai trò STAFF mới được phân công");
+                    "Chỉ tài khoản STAFF hoặc BUSCOMPANY mới được phân công");
+        }
+    }
+
+    private void ensureBusCompanyAccountHasSingleCompany(User user, Long currentId) {
+        if (user.getRole() != UserRole.BUSCOMPANY) {
+            return;
+        }
+
+        boolean alreadyAssigned = currentId == null
+                ? ubComRepository.existsByUser_Id(user.getId())
+                : ubComRepository.existsByUser_IdAndIdNot(user.getId(), currentId);
+        if (alreadyAssigned) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Tài khoản BUSCOMPANY chỉ có thể được liên kết với một nhà xe");
         }
     }
 

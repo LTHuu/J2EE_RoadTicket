@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import backend.backend.enums.StaffPosition;
+import backend.backend.enums.UserRole;
 
 import java.util.List;
 
@@ -15,7 +16,14 @@ public interface UBComRepository extends JpaRepository<User_BusCom, Long> {
 
     boolean existsByUser_IdAndBusCompany_IdAndIdNot(Long userId, Long busCompanyId, Long id);
 
+    boolean existsByUser_Id(Long userId);
+
+    boolean existsByUser_IdAndIdNot(Long userId, Long id);
+
     List<User_BusCom> findAllByUser_IdAndActiveTrue(Long userId);
+
+    List<User_BusCom> findAllByBusCompany_IdAndUser_Role(
+            Long busCompanyId, UserRole role);
 
     @Query("""
             SELECT ub FROM User_BusCom ub

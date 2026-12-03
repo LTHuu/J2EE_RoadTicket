@@ -115,6 +115,8 @@ export default function ListBusCompany() {
                       {company.description || 'Dịch vụ vận tải hành khách đường dài chất lượng cao.'}
                     </p>
 
+                    {/* TODO: Surface legalName, foundedYear, and mainCorridors in the company summary. */}
+                    {/* TODO: Replace fixed tags with company.fleetTypes and company.amenities from the API. */}
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
                       {['Xe giường nằm / Limousine', 'Đặt vé trực tuyến 24/7', 'Hỗ trợ đổi trả vé'].map((tag) => (
                         <span
@@ -174,6 +176,7 @@ export default function ListBusCompany() {
                       flexShrink: 0,
                     }}
                   >
+                    {/* TODO: Render the real company status instead of always showing active. */}
                     <span style={{ fontSize: '12px', color: '#16a34a', fontWeight: 600 }}>
                       ● Đang hoạt động
                     </span>

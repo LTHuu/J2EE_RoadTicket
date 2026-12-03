@@ -7,9 +7,11 @@ const POSITIONS = [
   { value: "MANAGER", label: "Quản lý" },
 ];
 
+const ASSIGNABLE_ROLES = ["STAFF", "BUSCOMPANY"];
+
 function createRows(users, assignments) {
   return users
-    .filter((user) => user.role === "STAFF")
+    .filter((user) => ASSIGNABLE_ROLES.includes(user.role))
     .flatMap((user) => {
       const staffAssignments = assignments.filter(
         (assignment) => assignment.userId === user.id,
@@ -19,6 +21,7 @@ function createRows(users, assignments) {
       }
       return staffAssignments.map((assignment) => ({
         ...assignment,
+        role: user.role,
         email: user.email,
         phone: user.phone,
         assigned: true,
@@ -51,10 +54,12 @@ export default function StaffAssignmentsTab() {
         adminApi.userCompanies.list(),
         adminApi.companies.list(),
       ]);
-      const staffUsers = users.filter((user) => user.role === "STAFF");
-      setStaff(staffUsers);
+      const assignableUsers = users.filter((user) =>
+        ASSIGNABLE_ROLES.includes(user.role),
+      );
+      setStaff(assignableUsers);
       setCompanies(busCompanies);
-      setRows(createRows(staffUsers, assignments));
+      setRows(createRows(assignableUsers, assignments));
     } catch (loadError) {
       setError(loadError.message || "Không thể tải dữ liệu phân công.");
     } finally {
@@ -82,13 +87,19 @@ export default function StaffAssignmentsTab() {
   }, [keyword, rows]);
 
   function openModal(row = null) {
+    const userId = row?.userId ?? row?.id ?? "";
+    const isAssigned = Boolean(row?.assigned);
     setForm({
-      userId: row?.userId ?? "",
+      userId,
       busCompanyId: row?.busCompanyId ?? "",
       position: row?.position ?? "DRIVER",
       active: row?.active ?? true,
     });
-    setModal(row?.assigned ? row : { assigned: false });
+    setModal(
+      isAssigned
+        ? row
+        : { assigned: false, fixedUserId: row ? userId : null },
+    );
     setError("");
   }
 
@@ -141,7 +152,7 @@ export default function StaffAssignmentsTab() {
       <div className="admin-page-header">
         <div>
           <h1>Phân nhân viên</h1>
-          <p>Phân công nhân viên STAFF vào nhà xe và quản lý vị trí công việc.</p>
+          <p>Phân công tài khoản STAFF hoặc BUSCOMPANY vào nhà xe và quản lý vị trí công việc.</p>
         </div>
         <button
           type="button"
@@ -183,13 +194,14 @@ export default function StaffAssignmentsTab() {
               Hiển thị {filteredRows.length} / {rows.length} nhân viên và phân công
             </div>
             {filteredRows.length === 0 ? (
-              <div className="admin-empty">Không có nhân viên STAFF phù hợp.</div>
+              <div className="admin-empty">Không có tài khoản STAFF hoặc BUSCOMPANY phù hợp.</div>
             ) : (
               <div className="admin-table-wrapper">
                 <table className="admin-table">
                   <thead>
                     <tr>
                       <th>Nhân viên</th>
+                      <th>Loại tài khoản</th>
                       <th>Email</th>
                       <th>Nhà xe</th>
                       <th>Vị trí</th>
@@ -201,6 +213,7 @@ export default function StaffAssignmentsTab() {
                     {filteredRows.map((row) => (
                       <tr key={row.assigned ? `assignment-${row.id}` : `staff-${row.id}`}>
                         <td>{row.username}</td>
+                        <td>{row.role === "BUSCOMPANY" ? "Tài khoản nhà xe" : "Nhân viên"}</td>
                         <td>{row.email || "-"}</td>
                         <td>{row.assigned ? row.busCompanyName : "Chưa phân công"}</td>
                         <td>
@@ -274,17 +287,18 @@ export default function StaffAssignmentsTab() {
               {error && <div className="admin-modal-error">{error}</div>}
               <div className="admin-form-grid">
                 <label className="admin-form-field">
-                  <span>Nhân viên STAFF</span>
+                  <span>Tài khoản STAFF hoặc BUSCOMPANY</span>
                   <select
                     name="userId"
                     value={form.userId}
                     onChange={handleChange}
                     required
+                    disabled={Boolean(modal.fixedUserId)}
                   >
                     <option value="">-- Chọn nhân viên --</option>
                     {staff.map((user) => (
                       <option key={user.id} value={user.id}>
-                        {user.username} ({user.email})
+                        {user.username} · {user.role === "BUSCOMPANY" ? "Tài khoản nhà xe" : "Nhân viên"}{user.email ? ` (${user.email})` : ""}
                       </option>
                     ))}
                   </select>

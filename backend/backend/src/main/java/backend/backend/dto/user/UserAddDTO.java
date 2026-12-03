@@ -4,6 +4,7 @@ import backend.backend.enums.UserRole;
 import backend.backend.enums.AuthProvider;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
@@ -21,13 +22,13 @@ public class UserAddDTO {
     private String email;
 
     @NotBlank(message = "Mật khẩu không được để trống")
-    @Size(min = 6, message = "Mật khẩu phải có ít nhất 6 ký tự")
+    @Size(min = 8, max = 72, message = "Mật khẩu phải có từ 8 đến 72 ký tự")
     private String password;
 
-    @Pattern(regexp = "^(0[35789])[0-9]{8}$", message = "Số điện thoại Việt Nam không hợp lệ")
+    @Pattern(regexp = "^(?:$|0[35789][0-9]{8})$", message = "Số điện thoại Việt Nam không hợp lệ")
     private String phone;
 
-    @NotBlank(message = "Vai trò người dùng không được để trống")
+    @NotNull(message = "Vai trò người dùng không được để trống")
     private UserRole role = UserRole.CUSTOMER;
 
     private boolean emailVerified = false;

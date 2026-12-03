@@ -43,12 +43,14 @@ public class AuthService {
                 .trim();
 
         if (userRepository.existsByEmail(email)) {
-            throw new IllegalArgumentException(
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
                     "Email này đã được sử dụng");
         }
 
         if (userRepository.existsByUsername(username)) {
-            throw new IllegalArgumentException(
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
                     "Username này đã được sử dụng");
         }
 

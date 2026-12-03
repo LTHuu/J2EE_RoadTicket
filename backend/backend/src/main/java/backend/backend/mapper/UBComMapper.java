@@ -17,6 +17,7 @@ public interface UBComMapper {
 
     @Mapping(target = "userId", source = "user.id")
     @Mapping(target = "username", source = "user.username")
+    @Mapping(target = "userRole", source = "user.role")
     @Mapping(target = "busCompanyId", source = "busCompany.id")
     @Mapping(target = "busCompanyName", source = "busCompany.name")
     UBComDTO toDTO(User_BusCom entity);

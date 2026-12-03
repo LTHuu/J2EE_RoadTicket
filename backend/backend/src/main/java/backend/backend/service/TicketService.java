@@ -194,6 +194,11 @@ public class TicketService {
             );
         }
 
+        if (!trip.getVehicle().getActive() || !trip.getRoute().getActive()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Trip is not available");
+        }
+
         Seat seat = seatRepository.findByIdWithLock(seatId)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Seat not found"
@@ -218,14 +223,9 @@ public class TicketService {
         }
 
         boolean occupied = ticketRepository
-            .existsByTripIdAndSeatIdAndStatusIn(
-                trip.getId(),
-                seat.getId(),
-                List.of(
-                    TicketStatus.RESERVED,
-                    TicketStatus.CONFIRMED
-                )
-            );
+                .lockActiveTicketByTripAndSeat(
+                        trip.getId(), seat.getId(), LocalDateTime.now())
+                .isPresent();
 
         if (occupied) {
             throw new ResponseStatusException(

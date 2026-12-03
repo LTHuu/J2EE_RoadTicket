@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { login } from "../api.js";
+import { roleConfig } from "../../../config/roleConfig.js";
 import GoogleLoginButton from "./GoogleLoginButton.jsx";
 import "./auth.css";
 
@@ -11,6 +12,10 @@ export default function LoginForm({ onAuthenticated }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();
 
+  function navigateToRoleHome(session) {
+    navigate(roleConfig[session?.role]?.homePath ?? "/", { replace: true });
+  }
+
   async function handleSubmit(event) {
     event.preventDefault();
     setError("");
@@ -19,7 +24,7 @@ export default function LoginForm({ onAuthenticated }) {
     try {
       const session = await login({ email: email.trim(), password });
       onAuthenticated?.(session);
-      navigate("/");
+      navigateToRoleHome(session);
     } catch (submitError) {
       setError(submitError.message);
     } finally {
@@ -29,7 +34,7 @@ export default function LoginForm({ onAuthenticated }) {
 
   function handleGoogleAuthenticated(session) {
     onAuthenticated?.(session);
-    navigate("/");
+    navigateToRoleHome(session);
   }
 
   return (

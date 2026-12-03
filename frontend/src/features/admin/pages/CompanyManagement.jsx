@@ -8,6 +8,7 @@ export default function CompanyManagement() {
       description="Quản lý thông tin doanh nghiệp và liên hệ của các nhà xe."
       resource={adminApi.companies}
       searchFields={["name", "code", "hotline", "email", "address", "status"]}
+      // TODO: Add coverUrl, legalName, foundedYear, fleetTypes, mainCorridors, amenities, and policy fields to admin create/edit and table views.
       fields={[
         { name: "name", label: "Tên nhà xe", required: true },
         { name: "code", label: "Mã nhà xe" },

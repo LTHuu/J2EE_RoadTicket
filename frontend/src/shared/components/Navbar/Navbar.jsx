@@ -51,7 +51,11 @@ export default function Navbar({ user = null, onLogout }) {
             <NavLink
               key={item.path}
               to={item.path}
-              end={item.path === "/"}
+              end={
+                item.path === "/" ||
+                item.path === "/admin" ||
+                item.path === "/operations"
+              }
               className={({ isActive }) =>
                 `navbar-link ${isActive ? "active" : ""}`
               }
@@ -94,9 +98,13 @@ export default function Navbar({ user = null, onLogout }) {
         <div className="navbar-actions">
           {user ? (
             <>
-              <span className="navbar-user">
+              <Link
+                to="/profile"
+                className="navbar-user"
+                onClick={() => setMenuOpen(false)}
+              >
                 {user.fullName ?? "Tài khoản"}
-              </span>
+              </Link>
 
               <button
                 type="button"

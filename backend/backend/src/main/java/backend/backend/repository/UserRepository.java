@@ -2,6 +2,8 @@
 package backend.backend.repository;
 
 import backend.backend.entity.User;
+import backend.backend.enums.AuthProvider;
+import backend.backend.enums.UserRole;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -22,9 +24,13 @@ public interface UserRepository
 
     boolean existsByUsername(String username);
 
+    boolean existsByPhone(String phone);
+
     boolean existsByEmailAndIdNot(String email, Long id);
 
     boolean existsByUsernameAndIdNot(String username, Long id);
+
+    boolean existsByPhoneAndIdNot(String phone, Long id);
 
     @Query("SELECT u FROM User u WHERE " +
             "(:searchText IS NULL OR LOWER(u.username) LIKE LOWER(CONCAT('%', :searchText, '%')) " +
@@ -32,5 +38,6 @@ public interface UserRepository
             "AND (:role IS NULL OR u.role = :role) " +
             "AND (:emailVerified IS NULL OR u.emailVerified = :emailVerified) " +
             "AND (:provider IS NULL OR u.provider = :provider)")
-    List<User> SearchUser(String searchText, String role, boolean emailVerified, String provider);
+    List<User> SearchUser(
+            String searchText, UserRole role, Boolean emailVerified, AuthProvider provider);
 }

@@ -1,13 +1,15 @@
 package backend.backend.dto.user;
 
+import backend.backend.enums.AuthProvider;
+import backend.backend.enums.UserRole;
 import lombok.Getter;
 import lombok.Setter;
 
 @Getter
 @Setter
 public class UserSearchDTO {
-    String searchText;
-    String role;
-    Boolean emailVerified;
-    String provider;
+    private String searchText;
+    private UserRole role;
+    private Boolean emailVerified;
+    private AuthProvider provider;
 }

@@ -1,10 +1,13 @@
 package backend.backend.service;
 
 import java.util.List;
+import java.util.Locale;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import backend.backend.dto.user.UserAddDTO;
 import backend.backend.dto.user.UserDTO;
@@ -42,22 +45,29 @@ public class UserService {
     }
 
     public UserDTO AddUser(UserAddDTO dto) {
-        if (userRepository.existsByEmail(dto.getEmail())) {
-            throw new RuntimeException("Email already exists");
+        String email = normalizeEmail(dto.getEmail());
+        String username = dto.getUsername().trim();
+        String phone = normalizePhone(dto.getPhone());
+
+        if (userRepository.existsByEmail(email)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Email already exists");
         }
 
-        if (userRepository.existsByUsername(dto.getUsername())) {
-            throw new RuntimeException("Username already exists");
+        if (userRepository.existsByUsername(username)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Username already exists");
+        }
+        if (phone != null && userRepository.existsByPhone(phone)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Phone number already exists");
         }
 
         User user = userMapper.toEntity(dto);
-
-        // Mã hóa password trước khi lưu
+        user.setEmail(email);
+        user.setUsername(username);
+        user.setPhone(phone);
         user.setPassword(passwordEncoder.encode(dto.getPassword()));
-
-        // Thiết lập giá trị mặc định
-        user.setRole(UserRole.CUSTOMER);
+        user.setRole(dto.getRole());
         user.setProvider(AuthProvider.LOCAL);
+        user.setEmailVerified(true);
 
         User savedUser = userRepository.save(user);
 
@@ -68,22 +78,28 @@ public class UserService {
         User existingUser = userRepository.findUserById(id);
 
         if (existingUser == null) {
-            throw new RuntimeException("User not found");
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found");
         }
 
         // Kiểm tra email và username có bị trùng với người dùng khác không
-        if (userRepository.existsByEmailAndIdNot(dto.getEmail(), id)) {
-            throw new RuntimeException("Email already exists");
+        String email = normalizeEmail(dto.getEmail());
+        String username = dto.getUsername().trim();
+        String phone = normalizePhone(dto.getPhone());
+
+        if (userRepository.existsByEmailAndIdNot(email, id)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Email already exists");
         }
 
-        if (userRepository.existsByUsernameAndIdNot(dto.getUsername(), id)) {
-            throw new RuntimeException("Username already exists");
+        if (userRepository.existsByUsernameAndIdNot(username, id)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Username already exists");
+        }
+        if (phone != null && userRepository.existsByPhoneAndIdNot(phone, id)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Phone number already exists");
         }
 
-        // Cập nhật thông tin người dùng
-        existingUser.setUsername(dto.getUsername());
-        existingUser.setEmail(dto.getEmail());
-        existingUser.setPhone(dto.getPhone());
+        existingUser.setUsername(username);
+        existingUser.setEmail(email);
+        existingUser.setPhone(phone);
 
         User updatedUser = userRepository.save(existingUser);
 
@@ -94,7 +110,7 @@ public class UserService {
         User existingUser = userRepository.findUserById(id);
 
         if (existingUser == null) {
-            throw new RuntimeException("User not found");
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found");
         }
 
         existingUser.setRole(dto.getRole());
@@ -107,19 +123,36 @@ public class UserService {
         User existingUser = userRepository.findUserById(id);
 
         if (existingUser == null) {
-            throw new RuntimeException("User not found");
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found");
         }
 
         userRepository.delete(existingUser);
     }
 
     public List<UserDTO> searchUsers(UserSearchDTO dto) {
-        List<User> users = userRepository.SearchUser(dto.getSearchText(), dto.getRole(),
-                dto.getEmailVerified() != null ? dto.getEmailVerified() : false,
-                dto.getProvider());
+        String searchText = dto.getSearchText();
+        if (searchText != null && searchText.isBlank()) {
+            searchText = null;
+        } else if (searchText != null) {
+            searchText = searchText.trim();
+        }
+
+        List<User> users = userRepository.SearchUser(
+                searchText, dto.getRole(), dto.getEmailVerified(), dto.getProvider());
         return users.stream()
                 .map(userMapper::toDTO)
                 .toList();
+    }
+
+    private String normalizeEmail(String email) {
+        return email.trim().toLowerCase(Locale.ROOT);
+    }
+
+    private String normalizePhone(String phone) {
+        if (phone == null || phone.isBlank()) {
+            return null;
+        }
+        return phone.trim();
     }
 
 }

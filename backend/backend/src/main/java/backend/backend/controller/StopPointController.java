@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 import backend.backend.dto.stopPoint.StopPointDTO;
@@ -21,6 +22,13 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class StopPointController {
     private final StopPointService stopPointService;
+
+    @GetMapping("/public/{tripId}/stop-points")
+    public ResponseEntity<List<StopPointDTO>> getPublicStopPoints(
+            @PathVariable Long tripId) {
+        return ResponseEntity.ok(
+                stopPointService.getPublicStopsForTrip(tripId));
+    }
 
     @GetMapping("/{tripId}/stop-points")
     public ResponseEntity<List<StopPointDTO>> getStopPointsForAssignedTrip(

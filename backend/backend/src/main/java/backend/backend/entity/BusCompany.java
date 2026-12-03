@@ -36,102 +36,33 @@ public class BusCompany {
     private String logoUrl;
     private String status;
 
+    // TODO: Add an explicit database migration for these profile columns before production deployment.
     @Column(name = "cover_url", length = 500)
     private String coverUrl;
-
-    public String getCoverUrl() {
-        return coverUrl;
-    }
-
-    public void setCoverUrl(String coverUrl) {
-        this.coverUrl = coverUrl;
-    }
 
     @Column(name = "legal_name")
     private String legalName;
 
-    public String getLegalName() {
-        return legalName;
-    }
-
-    public void setLegalName(String legalName) {
-        this.legalName = legalName;
-    }
-
+    // TODO: Validate the year format at the API boundary; consider a numeric type if the API contract allows it.
     @Column(name = "founded_year", length = 10)
     private String foundedYear;
 
-    public String getFoundedYear() {
-        return foundedYear;
-    }
-
-    public void setFoundedYear(String foundedYear) {
-        this.foundedYear = foundedYear;
-    }
-
+    // TODO: Standardize the comma-separated format used by the UI or model these values as collections.
     @Column(name = "fleet_types", columnDefinition = "TEXT")
     private String fleetTypes;
-
-    public String getFleetTypes() {
-        return fleetTypes;
-    }
-
-    public void setFleetTypes(String fleetTypes) {
-        this.fleetTypes = fleetTypes;
-    }
 
     @Column(name = "main_corridors", columnDefinition = "TEXT")
     private String mainCorridors;
 
-    public String getMainCorridors() {
-        return mainCorridors;
-    }
-
-    public void setMainCorridors(String mainCorridors) {
-        this.mainCorridors = mainCorridors;
-    }
-
     @Column(name = "amenities", columnDefinition = "TEXT")
     private String amenities;
-
-    public String getAmenities() {
-        return amenities;
-    }
-
-    public void setAmenities(String amenities) {
-        this.amenities = amenities;
-    }
 
     @Column(name = "shuttle_policy", columnDefinition = "TEXT")
     private String shuttlePolicy;
 
-    public String getShuttlePolicy() {
-        return shuttlePolicy;
-    }
-
-    public void setShuttlePolicy(String shuttlePolicy) {
-        this.shuttlePolicy = shuttlePolicy;
-    }
-
     @Column(name = "cancellation_policy", columnDefinition = "TEXT")
     private String cancellationPolicy;
 
-    public String getCancellationPolicy() {
-        return cancellationPolicy;
-    }
-
-    public void setCancellationPolicy(String cancellationPolicy) {
-        this.cancellationPolicy = cancellationPolicy;
-    }
-
     @Column(name = "luggage_policy", columnDefinition = "TEXT")
     private String luggagePolicy;
-
-    public String getLuggagePolicy() {
-        return luggagePolicy;
-    }
-
-    public void setLuggagePolicy(String luggagePolicy) {
-        this.luggagePolicy = luggagePolicy;
-    }
 }

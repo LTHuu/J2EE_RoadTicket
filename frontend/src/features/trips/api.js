@@ -3,7 +3,7 @@ const API_BASE_URL = (
 ).replace(/\/+$/, "");
 const AUTH_SESSION_KEY = "roadticket-auth";
 
-async function request(path) {
+async function request(path, options = {}) {
   let response;
 
   try {
@@ -11,8 +11,11 @@ async function request(path) {
     const session = storedSession ? JSON.parse(storedSession) : null;
 
     response = await fetch(`${API_BASE_URL}${path}`, {
+      ...options,
       headers: {
+        "Content-Type": "application/json",
         Authorization: `Bearer ${session?.accessToken ?? ""}`,
+        ...options.headers,
       },
     });
   } catch (error) {
@@ -51,4 +54,15 @@ export function getMyAssignedTrips() {
 
 export function getTripStopPoints(tripId) {
   return request(`/api/trips/${tripId}/stop-points`);
+}
+
+export function getAssignedTripPassengers(tripId) {
+  return request(`/api/trips/${tripId}/passengers`);
+}
+
+export function updatePassengerCheckIn(tripId, ticketId, checkedIn) {
+  return request(`/api/trips/${tripId}/passengers/${ticketId}/check-in`, {
+    method: "PATCH",
+    body: JSON.stringify({ checkedIn }),
+  });
 }

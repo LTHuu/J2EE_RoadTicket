@@ -47,4 +47,20 @@ public class StopPointService {
                         stop.getSequenceNumber()))
                 .toList();
     }
+
+    @Transactional(readOnly = true)
+    public List<StopPointDTO> getPublicStopsForTrip(Long tripId) {
+        TripInfo trip = tripInfoRepository.findById(tripId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Trip not found"));
+
+        return stopPointRepository.findActiveStopsByRouteId(trip.getRoute().getId())
+                .stream()
+                .map(stop -> new StopPointDTO(
+                        stop.getId(),
+                        stop.getName(),
+                        stop.getAddress(),
+                        stop.getSequenceNumber()))
+                .toList();
+    }
 }

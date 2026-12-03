@@ -68,7 +68,14 @@ export default function UserManagement() {
             fields={[
               { name: "username", label: "Tên người dùng", required: true },
               { name: "email", label: "Email", type: "email", required: true },
-              { name: "password", label: "Mật khẩu", type: "password" },
+              {
+                name: "password",
+                label: "Mật khẩu",
+                type: "password",
+                requiredOnCreate: true,
+                minLength: 8,
+                maxLength: 72,
+              },
               { name: "phone", label: "Số điện thoại", placeholder: "0912345678" },
               {
                 name: "role",
@@ -100,13 +107,13 @@ export default function UserManagement() {
                     username: form.username,
                     email: form.email,
                     password: form.password,
-                    phone: form.phone,
+                    phone: form.phone.trim() || null,
                     role: form.role,
                   }
                 : {
                     username: form.username,
                     email: form.email,
-                    phone: form.phone,
+                    phone: form.phone.trim() || null,
                   }
             }
             extraActions={(item, setItems) => (

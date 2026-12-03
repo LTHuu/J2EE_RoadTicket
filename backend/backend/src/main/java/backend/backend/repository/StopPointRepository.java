@@ -9,6 +9,10 @@ import org.springframework.data.jpa.repository.Query;
 import backend.backend.entity.StopPoint;
 
 public interface StopPointRepository extends JpaRepository<StopPoint, Long> {
+    List<StopPoint> findAllByRoute_IdOrderBySequenceNumberAsc(Long routeId);
+
+    boolean existsByRoute_IdAndSequenceNumberAndIdNot(Long routeId, Integer sequenceNumber, Long id);
+
     @Query("""
         SELECT sp
         FROM StopPoint sp

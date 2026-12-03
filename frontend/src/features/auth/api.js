@@ -33,6 +33,21 @@ async function request(path, options = {}) {
   }
 
   if (!response.ok) {
+    if (path === "/api/auth/login" && response.status === 401) {
+      throw new Error("Email hoặc mật khẩu không đúng.");
+    }
+
+    if (
+      path === "/api/auth/register" &&
+      [400, 409].includes(response.status) &&
+      !body?.message &&
+      !body?.detail
+    ) {
+      throw new Error(
+        "Thông tin đăng ký không hợp lệ hoặc email/tên người dùng đã được sử dụng.",
+      );
+    }
+
     throw new Error(
       body?.message ||
         body?.detail ||
@@ -94,4 +109,27 @@ export function getAuthSession() {
 
 export function logout() {
   localStorage.removeItem(AUTH_SESSION_KEY);
+}
+
+export function getCurrentUser() {
+  const session = getAuthSession();
+  return request("/api/auth/me", {
+    headers: session?.accessToken
+      ? { Authorization: `Bearer ${session.accessToken}` }
+      : undefined,
+  });
+}
+
+export function updateCurrentUser(payload) {
+  const session = getAuthSession();
+  return request("/api/auth/me", {
+    method: "PUT",
+    body: JSON.stringify(payload),
+    headers: session?.accessToken
+      ? {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${session.accessToken}`,
+        }
+      : undefined,
+  });
 }

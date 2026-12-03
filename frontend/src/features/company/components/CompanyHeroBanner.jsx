@@ -8,7 +8,7 @@ export default function CompanyHeroBanner({ company, canEdit, onOpenEdit }) {
   const coverSrc =
     company.coverUrl ||
     company.cover_url ||
-    '/images/hinhnen_phuongtrang.jpg';
+    '/images/hinhnen_lienhung.jpg';
 
   const logoSrc =
     company.logoUrl ||

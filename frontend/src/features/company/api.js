@@ -6,10 +6,21 @@ function getHeaders() {
   const headers = {
     'Content-Type': 'application/json',
   };
+  let session = null;
+  try {
+    session = JSON.parse(
+      localStorage.getItem('roadticket-auth') ||
+      localStorage.getItem('authSession') ||
+      'null'
+    );
+  } catch {
+    session = null;
+  }
   const token =
     localStorage.getItem('accessToken') ||
     localStorage.getItem('token') ||
-    JSON.parse(localStorage.getItem('authSession') || 'null')?.token;
+    session?.accessToken ||
+    session?.token;
 
   if (token) {
     headers.Authorization = `Bearer ${token}`;
@@ -20,7 +31,7 @@ function getHeaders() {
 async function handleResponse(response) {
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
-    const error = new Error(data.message || 'Yêu cầu thất bại');
+    const error = new Error(data.message || data.detail || 'Yêu cầu thất bại');
     error.response = { status: response.status, data };
     throw error;
   }
@@ -32,6 +43,88 @@ const withCompanyId = (url, companyId) => {
   const separator = url.includes('?') ? '&' : '?';
   return `${url}${separator}companyId=${companyId}`;
 };
+
+const fetchJson = (url, options = {}) =>
+  fetch(url, { ...options, headers: { ...getHeaders(), ...options.headers } })
+    .then(handleResponse);
+
+const ubComEndpoint = `${API_BASE_URL}/api/ubcoms`;
+const tripStaffEndpoint = `${API_BASE_URL}/api/trip-staff`;
+
+export const getUserCompanyLinks = () =>
+  fetchJson(`${ubComEndpoint}/my`);
+
+export const getCompanyStaff = () =>
+  fetchJson(`${API_COMPANY_OP_BASE}/staff-members`);
+
+export const getCompanyVehicles = (companyId) =>
+  fetchJson(`${API_COMPANY_OP_BASE}/vehicles`).then((vehicles) =>
+    (Array.isArray(vehicles) ? vehicles : []).filter(
+      (vehicle) => companyId == null || vehicle.busCompanyId === companyId
+    )
+  );
+
+export const getCompanyStatistics = () =>
+  fetchJson(`${API_COMPANY_OP_BASE}/statistics`);
+
+export const getCompanyVehicleSeats = (vehicleId) =>
+  fetchJson(`${API_COMPANY_OP_BASE}/vehicles/${vehicleId}/seats`);
+
+export const syncCompanyVehicleSeats = (vehicleId) =>
+  fetchJson(`${API_COMPANY_OP_BASE}/vehicles/${vehicleId}/seats/sync`, {
+    method: 'POST',
+  });
+
+export const updateCompanyVehicleSeat = (vehicleId, seatId, payload) =>
+  fetchJson(`${API_COMPANY_OP_BASE}/vehicles/${vehicleId}/seats/${seatId}`, {
+    method: 'PUT',
+    body: JSON.stringify(payload),
+  });
+
+export const createCompanyVehicle = (payload) =>
+  fetchJson(`${API_COMPANY_OP_BASE}/vehicles`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+
+export const updateCompanyVehicle = (id, payload) =>
+  fetchJson(`${API_COMPANY_OP_BASE}/vehicles/${id}`, {
+    method: 'PUT',
+    body: JSON.stringify(payload),
+  });
+
+export const getCompanyTrips = (companyId) =>
+  Promise.all([
+    fetchJson(`${API_BASE_URL}/api/trips`),
+    getCompanyVehicles(companyId),
+  ]).then(([trips, vehicles]) => {
+    const companyVehicleIds = new Set(vehicles.map((vehicle) => vehicle.id));
+    return (Array.isArray(trips) ? trips : []).filter((trip) =>
+      companyVehicleIds.has(trip.vehicleId)
+    );
+  });
+
+export const getCompanyTripStaff = (companyId) =>
+  fetchJson(tripStaffEndpoint).then((assignments) =>
+    (Array.isArray(assignments) ? assignments : []).filter(
+      (assignment) => assignment.companyId === companyId
+    )
+  );
+
+export const createTripStaff = (payload) =>
+  fetchJson(tripStaffEndpoint, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+
+export const updateTripStaff = (id, payload) =>
+  fetchJson(`${tripStaffEndpoint}/${id}`, {
+    method: 'PUT',
+    body: JSON.stringify(payload),
+  });
+
+export const deleteTripStaff = (id) =>
+  fetchJson(`${tripStaffEndpoint}/${id}`, { method: 'DELETE' });
 
 // ==========================================
 // 1. API Danh sách & Hồ sơ Nhà xe
@@ -109,6 +202,13 @@ export const postCreateTrip = (payload, companyId) =>
     headers: getHeaders(),
     body: JSON.stringify(payload),
   }).then(handleResponse);
+
+export const putUpdateCompanyTrip = (tripId, payload, companyId) =>
+  fetch(withCompanyId(`${API_COMPANY_OP_BASE}/trips/${tripId}`, companyId), {
+    method: 'PUT',
+    headers: getHeaders(),
+    body: JSON.stringify(payload),
+  }).then(handleResponse);
 export const getBusCompanyRoutes = async (id) => {
   const response = await fetch(`${BASE_ENDPOINT}/${id}/routes`, {
     method: 'GET',
@@ -116,6 +216,56 @@ export const getBusCompanyRoutes = async (id) => {
   });
   return handleResponse(response);
 };
+
+export const fetchCompanyRoutes = (companyId) =>
+  fetch(withCompanyId(`${API_COMPANY_OP_BASE}/routes`, companyId), {
+    headers: getHeaders(),
+  }).then(handleResponse);
+
+export const postCompanyRoute = (payload, companyId) =>
+  fetch(withCompanyId(`${API_COMPANY_OP_BASE}/routes`, companyId), {
+    method: 'POST',
+    headers: getHeaders(),
+    body: JSON.stringify(payload),
+  }).then(handleResponse);
+
+export const putCompanyRoute = (routeId, payload, companyId) =>
+  fetch(withCompanyId(`${API_COMPANY_OP_BASE}/routes/${routeId}`, companyId), {
+    method: 'PUT',
+    headers: getHeaders(),
+    body: JSON.stringify(payload),
+  }).then(handleResponse);
+
+export const deleteCompanyRoute = (routeId, companyId) =>
+  fetch(withCompanyId(`${API_COMPANY_OP_BASE}/routes/${routeId}`, companyId), {
+    method: 'DELETE',
+    headers: getHeaders(),
+  }).then(handleResponse);
+
+export const fetchCompanyRouteStopPoints = (routeId, companyId) =>
+  fetch(withCompanyId(`${API_COMPANY_OP_BASE}/routes/${routeId}/stop-points`, companyId), {
+    headers: getHeaders(),
+  }).then(handleResponse);
+
+export const postCompanyRouteStopPoint = (routeId, payload, companyId) =>
+  fetch(withCompanyId(`${API_COMPANY_OP_BASE}/routes/${routeId}/stop-points`, companyId), {
+    method: 'POST',
+    headers: getHeaders(),
+    body: JSON.stringify(payload),
+  }).then(handleResponse);
+
+export const putCompanyRouteStopPoint = (routeId, stopPointId, payload, companyId) =>
+  fetch(withCompanyId(`${API_COMPANY_OP_BASE}/routes/${routeId}/stop-points/${stopPointId}`, companyId), {
+    method: 'PUT',
+    headers: getHeaders(),
+    body: JSON.stringify(payload),
+  }).then(handleResponse);
+
+export const deleteCompanyRouteStopPoint = (routeId, stopPointId, companyId) =>
+  fetch(withCompanyId(`${API_COMPANY_OP_BASE}/routes/${routeId}/stop-points/${stopPointId}`, companyId), {
+    method: 'DELETE',
+    headers: getHeaders(),
+  }).then(handleResponse);
 export default {
   getAllBusCompanies,
   getBusCompanyById,
@@ -127,4 +277,5 @@ export default {
   deleteCompanyTicket,
   fetchTripFormOptions,
   postCreateTrip,
+  putUpdateCompanyTrip,
 };

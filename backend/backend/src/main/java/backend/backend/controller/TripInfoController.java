@@ -11,10 +11,12 @@ import org.springframework.web.server.ResponseStatusException;
 
 import backend.backend.dto.trip.TripCreateDTO;
 import backend.backend.dto.trip.TripDTO;
+import backend.backend.dto.trip.PublicTripDTO;
 import backend.backend.dto.trip.TripSearchDTO;
 import backend.backend.dto.trip.TripUpdateDTO;
 import backend.backend.service.TripInfoService;
 import backend.backend.dto.ComboboxResponse;
+import java.util.Map;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
@@ -40,6 +42,37 @@ public class TripInfoController {
 
         return ResponseEntity.ok(
                 tripInfoService.getAssignedTrips(userId.longValue()));
+    }
+
+    @GetMapping("/{tripId}/passengers")
+    public ResponseEntity<?> getAssignedTripPassengers(
+            @PathVariable Long tripId,
+            @AuthenticationPrincipal Jwt jwt) {
+        Long userId = requireUserId(jwt);
+        return ResponseEntity.ok(
+                tripInfoService.getAssignedTripPassengers(userId, tripId));
+    }
+
+    @PatchMapping("/{tripId}/passengers/{ticketId}/check-in")
+    public ResponseEntity<?> updatePassengerCheckIn(
+            @PathVariable Long tripId,
+            @PathVariable Long ticketId,
+            @RequestBody Map<String, Boolean> body,
+            @AuthenticationPrincipal Jwt jwt) {
+        return ResponseEntity.ok(tripInfoService.updatePassengerCheckIn(
+                requireUserId(jwt),
+                tripId,
+                ticketId,
+                Boolean.TRUE.equals(body.get("checkedIn"))));
+    }
+
+    private Long requireUserId(Jwt jwt) {
+        Object userIdClaim = jwt.getClaim("userId");
+        if (!(userIdClaim instanceof Number number)) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED, "Invalid access token");
+        }
+        return number.longValue();
     }
 
     @GetMapping("/search")
@@ -83,5 +116,10 @@ public class TripInfoController {
     @GetMapping("/available")
     public ResponseEntity<List<ComboboxResponse>> getAvailableTrips() {
         return ResponseEntity.ok(tripInfoService.getAvailableTrips());
+    }
+
+    @GetMapping("/public/available")
+    public ResponseEntity<List<PublicTripDTO>> getPublicAvailableTrips() {
+        return ResponseEntity.ok(tripInfoService.getPublicAvailableTrips());
     }
 }

@@ -14,5 +14,7 @@ public class VehicleDTO {
     private String name;
     private VehicleType type;
     private int seatCapacity;
+    private Integer activeSeatCount;
+    private Integer totalSeatCount;
     private Boolean active;
 }

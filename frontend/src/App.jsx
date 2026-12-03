@@ -10,9 +10,19 @@ import RegisterPage from "./features/auth/pages/Register.jsx";
 import TicketList from "./features/tickets/pages/TicketList.jsx";
 import AssignedTripsPage from "./features/trips/pages/AssignedTrips.jsx";
 import UserManagement from "./features/admin/pages/UserManagement.jsx";
+import AdminDashboard from "./features/admin/pages/AdminDashboard.jsx";
 import CompanyManagement from "./features/admin/pages/CompanyManagement.jsx";
 import TripManagement from "./features/admin/pages/TripManagement.jsx";
 import VehicleManagement from "./features/admin/pages/VehicleManagement.jsx";
+import StaffManagement from "./features/company/pages/StaffManagement.jsx";
+import CompanyTripsPage from "./features/company/pages/CompanyTripsPage.jsx";
+import CompanyVehiclesPage from "./features/company/pages/CompanyVehiclesPage.jsx";
+import CompanyVehicleSeatsPage from "./features/company/pages/CompanyVehicleSeatsPage.jsx";
+import CompanyRoutesPage from "./features/company/pages/CompanyRoutesPage.jsx";
+import ProfilePage from "./features/profile/pages/Profile.jsx";
+import MyTicketsPage from "./features/tickets/pages/MyTickets.jsx";
+import CompanyStatisticsPage from "./features/company/pages/CompanyStatisticsPage.jsx";
+import { roleConfig } from "./config/roleConfig.js";
 import {
   getAuthSession,
   logout as clearAuthSession,
@@ -22,6 +32,7 @@ export default function App() {
   const [session, setSession] = useState(getAuthSession);
   const isStaff = ["STAFF", "DRIVER", "CONDUCTOR"].includes(session?.role);
   const isBusCompany = session?.role === "BUSCOMPANY";
+  const roleHomePath = roleConfig[session?.role]?.homePath ?? "/";
   const user = session
     ? {
         role: session.role,
@@ -62,7 +73,7 @@ export default function App() {
   path="/admin"
   element={
     <AdminRoute>
-      <Navigate to="/admin/users" replace />
+      <AdminDashboard />
     </AdminRoute>
   }
 />
@@ -140,6 +151,72 @@ export default function App() {
   }
 />
 
+<Route
+  path="/operations/trips"
+  element={
+    isBusCompany ? (
+      <CompanyTripsPage />
+    ) : (
+      <Navigate to={session ? "/" : "/login"} replace />
+    )
+  }
+/>
+
+<Route
+  path="/operations/vehicles"
+  element={
+    isBusCompany ? (
+      <CompanyVehiclesPage session={session} />
+    ) : (
+      <Navigate to={session ? "/" : "/login"} replace />
+    )
+  }
+/>
+
+<Route
+  path="/operations/vehicles/:vehicleId/seats"
+  element={
+    isBusCompany ? (
+      <CompanyVehicleSeatsPage />
+    ) : (
+      <Navigate to={session ? "/" : "/login"} replace />
+    )
+  }
+/>
+
+<Route
+  path="/operations/staff"
+  element={
+    isBusCompany ? (
+      <StaffManagement session={session} />
+    ) : (
+      <Navigate to={session ? "/" : "/login"} replace />
+    )
+  }
+/>
+
+<Route
+  path="/operations/routes"
+  element={
+    isBusCompany ? (
+      <CompanyRoutesPage />
+    ) : (
+      <Navigate to={session ? "/" : "/login"} replace />
+    )
+  }
+/>
+
+<Route
+  path="/operations/statistics"
+  element={
+    isBusCompany ? (
+      <CompanyStatisticsPage />
+    ) : (
+      <Navigate to={session ? "/" : "/login"} replace />
+    )
+  }
+/>
+
 {/* Staff routes */}
 <Route
   path="/operations/my-trips"
@@ -151,9 +228,35 @@ export default function App() {
     )
   }
 />
+<Route
+  path="/my-tickets"
+  element={
+    session?.role === "CUSTOMER" ? (
+      <MyTicketsPage />
+    ) : (
+      <Navigate to="/login" replace />
+    )
+  }
+/>
+<Route
+  path="/profile"
+  element={
+    session?.role === "CUSTOMER" ? (
+      <ProfilePage />
+    ) : (
+      <Navigate to="/login" replace />
+    )
+  }
+/>
           <Route
             path="/login"
-            element={<LoginPage onAuthenticated={setSession} />}
+            element={
+              session ? (
+                <Navigate to={roleHomePath} replace />
+              ) : (
+                <LoginPage onAuthenticated={setSession} />
+              )
+            }
           />
           <Route
             path="/register"
