@@ -14,5 +14,10 @@ app.admin.password=replace-with-a-strong-password
 # Use the same Google OAuth Web Client ID as frontend/.env.local.
 app.google.client-id=your-google-oauth-web-client-id
 
+# Gemini API used by the customer chatbot.
+app.chatbot.api-key=${GEMINI_API_KEY:}
+app.chatbot.model=${GEMINI_MODEL:gemini-4-hydrogen}
+app.chatbot.base-url=${GEMINI_BASE_URL:https://generativelanguage.googleapis.com/v1beta/openai/}
+
 # Required by the local profile's JWT configuration.
 app.jwt.secret=replace-with-a-strong-random-secret

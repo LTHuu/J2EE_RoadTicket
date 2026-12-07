@@ -7,6 +7,8 @@ import backend.backend.dto.company.StopPointRequestDTO;
 import backend.backend.dto.company.UpdateVehicleSeatDTO;
 import backend.backend.dto.company.VehicleSeatDTO;
 import backend.backend.dto.UBCom.UBComDTO;
+import backend.backend.dto.buscompany.BusCompanyDTO;
+import backend.backend.dto.buscompany.BusCompanyProfileUpdateDTO;
 import backend.backend.dto.vehicle.VehicleCreateDTO;
 import backend.backend.dto.vehicle.VehicleDTO;
 import backend.backend.dto.vehicle.VehicleUpdateDTO;
@@ -17,6 +19,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import jakarta.validation.Valid;
 import java.time.LocalDate;
@@ -34,7 +37,20 @@ public class CompanyOperationController {
         if (auth != null && auth.isAuthenticated() && !"anonymousUser".equals(auth.getName())) {
             return auth.getName();
         }
-        return "futa@roadticket.vn";
+        throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Yêu cầu đăng nhập");
+    }
+
+    @GetMapping("/profile")
+    public ResponseEntity<BusCompanyDTO> getMyProfile(Authentication auth) {
+        return ResponseEntity.ok(operationService.getMyCompanyProfile(getOperatorEmail(auth)));
+    }
+
+    @PutMapping("/profile")
+    public ResponseEntity<BusCompanyDTO> updateMyProfile(
+            Authentication auth,
+            @RequestBody @Valid BusCompanyProfileUpdateDTO request) {
+        return ResponseEntity.ok(operationService.updateMyCompanyProfile(
+                getOperatorEmail(auth), request));
     }
 
     @GetMapping("/routes")

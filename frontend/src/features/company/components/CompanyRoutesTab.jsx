@@ -6,12 +6,15 @@ export default function CompanyRoutesTab({ company }) {
   const navigate = useNavigate();
   const [routes, setRoutes] = useState(company?.routes || []);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     if (!company?.id) return;
 
     if (Array.isArray(company.routes) && company.routes.length > 0) {
       setRoutes(company.routes);
+      setError('');
       return;
     }
 
@@ -19,13 +22,16 @@ export default function CompanyRoutesTab({ company }) {
     const loadRoutes = async () => {
       try {
         setLoading(true);
+        setError('');
         const data = await getBusCompanyRoutes(company.id);
         if (isMounted) {
           setRoutes(Array.isArray(data) ? data : []);
         }
       } catch (err) {
-        console.error('Lỗi tải tuyến đường khai thác:', err);
-        if (isMounted) setRoutes([]);
+        if (isMounted) {
+          setRoutes([]);
+          setError(err.message || 'Không thể tải tuyến đường khai thác.');
+        }
       } finally {
         if (isMounted) setLoading(false);
       }
@@ -35,7 +41,7 @@ export default function CompanyRoutesTab({ company }) {
     return () => {
       isMounted = false;
     };
-  }, [company?.id, company?.routes]);
+  }, [company?.id, company?.routes, reloadKey]);
 
   const formatDuration = (minutes) => {
     if (!minutes || minutes <= 0) return 'Đang cập nhật';
@@ -52,10 +58,21 @@ export default function CompanyRoutesTab({ company }) {
     );
   }
 
+  if (error) {
+    return (
+      <div className="info-card" role="alert" style={{ color: '#b91c1c' }}>
+        <p>{error}</p>
+        <button type="button" className="btn-secondary" onClick={() => setReloadKey((key) => key + 1)}>
+          Thử tải lại
+        </button>
+      </div>
+    );
+  }
+
   if (routes.length === 0) {
     return (
       <div className="info-card" style={{ color: '#334155' }}>
-        Nhà xe hiện chưa công bố tuyến đường nào.
+        Hiện không có chuyến sắp khởi hành trên các tuyến của nhà xe.
       </div>
     );
   }
@@ -99,7 +116,7 @@ export default function CompanyRoutesTab({ company }) {
                 className="btn-roadticket-blue"
                 onClick={() =>
                   navigate(
-                    `/trips?from=${encodeURIComponent(route.departureLocation)}&to=${encodeURIComponent(
+                    `/?from=${encodeURIComponent(route.departureLocation)}&to=${encodeURIComponent(
                       route.arrivalLocation
                     )}`
                   )

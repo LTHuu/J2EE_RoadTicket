@@ -133,3 +133,21 @@ export function updateCurrentUser(payload) {
       : undefined,
   });
 }
+
+export function requestPasswordChange(newPassword) {
+  const session = getAuthSession();
+  return request("/api/auth/me/password-change", {
+    method: "POST",
+    body: JSON.stringify({ newPassword }),
+    headers: session?.accessToken
+      ? { Authorization: `Bearer ${session.accessToken}` }
+      : undefined,
+  });
+}
+
+export function confirmPasswordChange(token) {
+  return request(
+    `/api/auth/confirm-password-change?token=${encodeURIComponent(token)}`,
+    { method: "POST" },
+  );
+}

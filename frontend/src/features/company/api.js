@@ -1,6 +1,13 @@
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080')
+  .replace(/\/+$/, '');
 const BASE_ENDPOINT = `${API_BASE_URL}/api/bus-companies`;
 const API_COMPANY_OP_BASE = `${API_BASE_URL}/api/company`;
+
+export const resolveCompanyImageUrl = (imageUrl) => {
+  if (!imageUrl) return '';
+  if (imageUrl.startsWith('/uploads/')) return `${API_BASE_URL}${imageUrl}`;
+  return imageUrl;
+};
 
 function getHeaders() {
   const headers = {
@@ -66,6 +73,15 @@ export const getCompanyVehicles = (companyId) =>
 
 export const getCompanyStatistics = () =>
   fetchJson(`${API_COMPANY_OP_BASE}/statistics`);
+
+export const getMyBusCompanyProfile = () =>
+  fetchJson(`${API_COMPANY_OP_BASE}/profile`);
+
+export const updateMyBusCompanyProfile = (payload) =>
+  fetchJson(`${API_COMPANY_OP_BASE}/profile`, {
+    method: 'PUT',
+    body: JSON.stringify(payload),
+  });
 
 export const getCompanyVehicleSeats = (vehicleId) =>
   fetchJson(`${API_COMPANY_OP_BASE}/vehicles/${vehicleId}/seats`);

@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import Navbar from "./shared/components/Navbar/Navbar.jsx";
 import HomePage from "./pages/Home.jsx";
+import GuidePage from "./pages/Guide.jsx";
+import AboutPage from "./pages/About.jsx";
 import BusCompanyPage from "./features/company/pages/ListBusCompany.jsx";
 import BusCompanyProfilePage from "./features/company/pages/BusCompanyProfile.jsx";
 import CompanyTicketManager from "./features/company/pages/CompanyTicketManager";
@@ -9,6 +11,8 @@ import LoginPage from "./features/auth/pages/Login.jsx";
 import RegisterPage from "./features/auth/pages/Register.jsx";
 import TicketList from "./features/tickets/pages/TicketList.jsx";
 import AssignedTripsPage from "./features/trips/pages/AssignedTrips.jsx";
+import StaffPassengersPage from "./features/trips/pages/StaffPassengersPage.jsx";
+import StaffCheckInPage from "./features/trips/pages/StaffCheckInPage.jsx";
 import UserManagement from "./features/admin/pages/UserManagement.jsx";
 import AdminDashboard from "./features/admin/pages/AdminDashboard.jsx";
 import CompanyManagement from "./features/admin/pages/CompanyManagement.jsx";
@@ -20,6 +24,8 @@ import CompanyVehiclesPage from "./features/company/pages/CompanyVehiclesPage.js
 import CompanyVehicleSeatsPage from "./features/company/pages/CompanyVehicleSeatsPage.jsx";
 import CompanyRoutesPage from "./features/company/pages/CompanyRoutesPage.jsx";
 import ProfilePage from "./features/profile/pages/Profile.jsx";
+import ConfirmPasswordChangePage from "./features/profile/pages/ConfirmPasswordChange.jsx";
+import CustomerChatWidget from "./features/chatbot/components/CustomerChatWidget.jsx";
 import MyTicketsPage from "./features/tickets/pages/MyTickets.jsx";
 import CompanyStatisticsPage from "./features/company/pages/CompanyStatisticsPage.jsx";
 import { roleConfig } from "./config/roleConfig.js";
@@ -68,6 +74,8 @@ export default function App() {
             }
           />
           <Route path="/bus-companies" element={<BusCompanyPage />} />
+          <Route path="/guide" element={<GuidePage />} />
+          <Route path="/about" element={<AboutPage />} />
           {/* Admin routes */}
 <Route
   path="/admin"
@@ -217,6 +225,17 @@ export default function App() {
   }
 />
 
+<Route
+  path="/operations/profile"
+  element={
+    isBusCompany ? (
+      <BusCompanyProfilePage management />
+    ) : (
+      <Navigate to={session ? "/" : "/login"} replace />
+    )
+  }
+/>
+
 {/* Staff routes */}
 <Route
   path="/operations/my-trips"
@@ -226,6 +245,18 @@ export default function App() {
     ) : (
       <Navigate to={session ? "/" : "/login"} replace />
     )
+  }
+/>
+<Route
+  path="/operations/passengers"
+  element={
+    isStaff ? <StaffPassengersPage /> : <Navigate to={session ? "/" : "/login"} replace />
+  }
+/> 
+<Route
+  path="/operations/check-in"
+  element={
+    isStaff ? <StaffCheckInPage /> : <Navigate to={session ? "/" : "/login"} replace />
   }
 />
 <Route
@@ -241,12 +272,16 @@ export default function App() {
 <Route
   path="/profile"
   element={
-    session?.role === "CUSTOMER" ? (
+    session ? (
       <ProfilePage />
     ) : (
       <Navigate to="/login" replace />
     )
   }
+/>
+<Route
+  path="/confirm-password-change"
+  element={<ConfirmPasswordChangePage />}
 />
           <Route
             path="/login"
@@ -264,6 +299,7 @@ export default function App() {
           />
         </Routes>
       </main>
+      {session?.role === "CUSTOMER" && <CustomerChatWidget />}
     </>
   );
 }

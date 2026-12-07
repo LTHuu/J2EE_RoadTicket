@@ -1,3 +1,4 @@
+﻿.assigned-trip-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.assigned-trip-actions a{display:inline-flex;align-items:center;min-height:38px;padding:0 13px;border-radius:9px;background:#16805d;color:#fff;text-decoration:none;font-size:13px;font-weight:700}.assigned-trip-actions a:first-child{background:#edf5f1;color:#176d4c}
 .assigned-trips-page {
   width: min(1200px, 92%);
   margin: 0 auto;
@@ -250,3 +251,4 @@
     align-self: flex-start;
   }
 }
+

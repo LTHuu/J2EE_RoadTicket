@@ -4,7 +4,7 @@ const API_BASE_URL = (
   import.meta.env.VITE_API_BASE_URL || "http://localhost:8080"
 ).replace(/\/+$/, "");
 
-async function request(path, { body, authenticated = false } = {}) {
+async function request(path, { body, authenticated = false, method } = {}) {
   const headers = {};
   if (body !== undefined) headers["Content-Type"] = "application/json";
   if (authenticated) {
@@ -17,7 +17,7 @@ async function request(path, { body, authenticated = false } = {}) {
   let response;
   try {
     response = await fetch(`${API_BASE_URL}${path}`, {
-      method: body === undefined ? "GET" : "POST",
+      method: method || (body === undefined ? "GET" : "POST"),
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
     });

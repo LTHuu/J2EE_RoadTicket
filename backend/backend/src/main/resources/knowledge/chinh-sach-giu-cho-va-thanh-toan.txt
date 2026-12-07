@@ -1,0 +1,11 @@
+TIÊU ĐỀ: Giữ chỗ và thanh toán
+
+Sau khi tạo booking, chỗ được giữ trong 15 phút.
+
+Website hiện chưa thực hiện thanh toán trực tuyến thật. Hành khách cần liên hệ nhà xe để được hướng dẫn thanh toán và xác nhận dịch vụ.
+
+Mục “Thanh toán giả lập” trong bản hiện tại chỉ phục vụ kiểm thử, không xử lý giao dịch tiền thật.
+
+Nếu nhà xe cung cấp hotline, thông tin này được hiển thị trong chi tiết chuyến xe hoặc trang chi tiết nhà xe. Khi liên hệ, hành khách nên cung cấp mã booking và kiểm tra thời hạn giữ chỗ.
+
+Giá và tình trạng chỗ có thể thay đổi trước khi booking được tạo. Hệ thống kiểm tra lại số chỗ trống trong lúc xử lý booking.

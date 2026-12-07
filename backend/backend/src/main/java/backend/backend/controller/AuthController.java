@@ -3,6 +3,7 @@ package backend.backend.controller;
 
 import backend.backend.dto.auth.LoginRequest;
 import backend.backend.dto.auth.LoginResponse;
+import backend.backend.dto.auth.PasswordChangeRequest;
 import backend.backend.dto.auth.RegisterRequest;
 import backend.backend.dto.auth.CurrentUserResponse;
 import backend.backend.service.AuthService;
@@ -12,6 +13,7 @@ import backend.backend.dto.GoogleRegisterDTO;
 import backend.backend.dto.user.UserDTO;
 import backend.backend.dto.user.UserUpdateDTO;
 import backend.backend.service.UserService;
+import backend.backend.service.PasswordChangeService;
 import backend.backend.mapper.UserMapper;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -32,6 +34,7 @@ public class AuthController {
     private final GoogleAuthService googleAuthService;
     private final UserMapper userMapper;
     private final UserService userService;
+    private final PasswordChangeService passwordChangeService;
 
     @PostMapping("/register")
     public ResponseEntity<Map<String, String>> register(
@@ -99,6 +102,29 @@ public class AuthController {
                     "Invalid access token");
         }
         return userService.updateUser(number.longValue(), request);
+    }
+
+    @PostMapping("/me/password-change")
+    public ResponseEntity<Map<String, String>> requestPasswordChange(
+            @AuthenticationPrincipal Jwt jwt,
+            @Valid @RequestBody PasswordChangeRequest request) {
+        Object userIdClaim = jwt.getClaim("userId");
+        if (!(userIdClaim instanceof Number number)) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.UNAUTHORIZED,
+                    "Invalid access token");
+        }
+        passwordChangeService.requestPasswordChange(
+                number.longValue(), request.getNewPassword());
+        return ResponseEntity.ok(Map.of(
+                "message", "Đã gửi email xác nhận đổi mật khẩu."));
+    }
+
+    @PostMapping("/confirm-password-change")
+    public ResponseEntity<Void> confirmPasswordChange(
+            @RequestParam String token) {
+        passwordChangeService.confirmPasswordChange(token);
+        return ResponseEntity.noContent().build();
     }
 
 }

@@ -9,15 +9,19 @@ async function request(path, options = {}) {
   try {
     const storedSession = localStorage.getItem(AUTH_SESSION_KEY);
     const session = storedSession ? JSON.parse(storedSession) : null;
+    const isMultipart = typeof FormData !== "undefined" && options.body instanceof FormData;
+    const headers = {
+      ...(!isMultipart ? { "Content-Type": "application/json" } : {}),
+      ...(session?.accessToken
+        ? { Authorization: `Bearer ${session.accessToken}` }
+        : {}),
+      ...options.headers,
+    };
+    if (isMultipart) delete headers["Content-Type"];
+
     response = await fetch(`${API_BASE_URL}${path}`, {
       ...options,
-      headers: {
-        "Content-Type": "application/json",
-        ...(session?.accessToken
-          ? { Authorization: `Bearer ${session.accessToken}` }
-          : {}),
-        ...options.headers,
-      },
+      headers,
     });
   } catch (error) {
     if (error instanceof TypeError) {
@@ -66,6 +70,14 @@ export const adminApi = {
     list: () => read("/api/bus-companies"),
     create: (data) => create("/api/bus-companies", data),
     update: (id, data) => update("/api/bus-companies", id, data),
+    uploadImage: (id, imageType, file) => {
+      const formData = new FormData();
+      formData.append("file", file);
+      return request(`/api/bus-companies/${id}/images/${imageType}`, {
+        method: "POST",
+        body: formData,
+      });
+    },
     delete: (id) => remove("/api/bus-companies", id),
   },
   trips: {

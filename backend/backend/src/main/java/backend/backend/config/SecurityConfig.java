@@ -33,6 +33,8 @@ public class SecurityConfig {
                         .sessionCreationPolicy(
                                 SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
+                        .requestMatchers(HttpMethod.POST, "/api/chat")
+                        .hasRole("CUSTOMER")
                         .requestMatchers(
                                 HttpMethod.POST,
                                 "/api/auth/register",
@@ -42,6 +44,10 @@ public class SecurityConfig {
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/api/auth/verify-email")
+                        .permitAll()
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/auth/confirm-password-change")
                         .permitAll()
                         .requestMatchers(
                                 HttpMethod.GET,
@@ -69,13 +75,16 @@ public class SecurityConfig {
                         .hasRole("ADMIN")
                         .requestMatchers("/api/company/**").hasRole("BUSCOMPANY")
                         .requestMatchers("/api/users", "/api/users/**").hasRole("ADMIN")
-                        // Thêm quyền cho phép truy cập tất cả các API bus-companies (cả GET, POST, PUT, DELETE)
-                        .requestMatchers("/api/bus-companies/**").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/bus-companies", "/api/bus-companies/**")
+                        .hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/bus-companies", "/api/bus-companies/**")
+                        .hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/bus-companies", "/api/bus-companies/**")
+                        .hasRole("ADMIN")
                         .requestMatchers("/api/bus-company/**").hasRole("BUSCOMPANY")
                         .requestMatchers(HttpMethod.PUT, "/api/tickets/*/status").hasRole("ADMIN")
-                        //.requestMatchers("/api/bus-companies/**").permitAll()
-                        // Cho phép truy cập công khai cả đường dẫn gốc /api/bus-companies và các đường dẫn con /api/bus-companies/**
                         .requestMatchers(HttpMethod.GET, "/api/bus-companies", "/api/bus-companies/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/uploads/company-images/**").permitAll()
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(resourceServer -> resourceServer
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(

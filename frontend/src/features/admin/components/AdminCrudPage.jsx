@@ -31,6 +31,8 @@ export default function AdminCrudPage({
   const [keyword, setKeyword] = useState("");
   const [modal, setModal] = useState(null);
   const [form, setForm] = useState(() => emptyFromFields(fields));
+  const [imageFiles, setImageFiles] = useState({});
+  const [imagePreviews, setImagePreviews] = useState({});
   const [submitting, setSubmitting] = useState(false);
 
   async function fetchItems() {
@@ -50,6 +52,17 @@ export default function AdminCrudPage({
     fetchItems();
   }, []);
 
+  useEffect(() => {
+    const previews = Object.fromEntries(
+      Object.entries(imageFiles).map(([fieldName, file]) => [
+        fieldName,
+        URL.createObjectURL(file),
+      ]),
+    );
+    setImagePreviews(previews);
+    return () => Object.values(previews).forEach((preview) => URL.revokeObjectURL(preview));
+  }, [imageFiles]);
+
   const filteredItems = useMemo(() => {
     const search = keyword.trim().toLowerCase();
     if (!search) return items;
@@ -62,6 +75,8 @@ export default function AdminCrudPage({
 
   function openCreate() {
     setForm(emptyFromFields(fields));
+    setImageFiles({});
+    setError("");
     setModal({ mode: "create" });
   }
 
@@ -73,12 +88,17 @@ export default function AdminCrudPage({
           ? item[field.name]
           : "";
     });
+    setImageFiles({});
+    setError("");
     setForm(values);
     setModal({ mode: "edit", item });
   }
 
   function closeModal() {
-    if (!submitting) setModal(null);
+    if (!submitting) {
+      setModal(null);
+      setImageFiles({});
+    }
   }
 
   function handleChange(event) {
@@ -89,8 +109,27 @@ export default function AdminCrudPage({
     }));
   }
 
+  function handleImageChange(event, fieldName) {
+    const file = event.target.files?.[0];
+    setImageFiles((current) => {
+      const next = { ...current };
+      if (file) next[fieldName] = file;
+      else delete next[fieldName];
+      return next;
+    });
+  }
+
+  function upsertItem(item) {
+    setItems((current) => (
+      current.some((existing) => existing.id === item.id)
+        ? current.map((existing) => existing.id === item.id ? { ...existing, ...item } : existing)
+        : [item, ...current]
+    ));
+  }
+
   async function handleSubmit(event) {
     event.preventDefault();
+    let savedItem = null;
     try {
       setSubmitting(true);
       setError("");
@@ -103,18 +142,38 @@ export default function AdminCrudPage({
             ])
           );
       if (modal.mode === "create") {
-        const created = await resource.create(payload);
-        setItems((current) => [created, ...current]);
+        savedItem = await resource.create(payload);
+        upsertItem(savedItem);
+        setModal({ mode: "edit", item: savedItem });
       } else {
-        const updated = await resource.update(modal.item.id, payload);
-        setItems((current) =>
-          current.map((item) =>
-            item.id === modal.item.id ? { ...item, ...updated } : item
-          )
-        );
+        savedItem = await resource.update(modal.item.id, payload);
+        upsertItem(savedItem);
       }
+
+      for (const field of fields.filter((item) => item.type === "image")) {
+        const file = imageFiles[field.name];
+        if (!file) continue;
+        if (!resource.uploadImage) {
+          throw new Error("Chức năng tải ảnh chưa được cấu hình.");
+        }
+        savedItem = await resource.uploadImage(
+          savedItem.id,
+          field.imageType,
+          file,
+        );
+        upsertItem(savedItem);
+        setForm((current) => ({ ...current, ...savedItem }));
+        setModal({ mode: "edit", item: savedItem });
+      }
+
+      setImageFiles({});
       setModal(null);
     } catch (err) {
+      if (savedItem) {
+        upsertItem(savedItem);
+        setForm((current) => ({ ...current, ...savedItem }));
+        setModal({ mode: "edit", item: savedItem });
+      }
       setError(err.message || "Không thể lưu dữ liệu.");
     } finally {
       setSubmitting(false);
@@ -219,6 +278,36 @@ export default function AdminCrudPage({
                     <span>{field.label}</span>
                     {field.type === "textarea" ? (
                       <textarea name={field.name} value={form[field.name]} onChange={handleChange} required={field.required || (modal.mode === "create" && field.requiredOnCreate)} placeholder={field.placeholder} />
+                    ) : field.type === "image" ? (
+                      <>
+                        <input
+                          type="file"
+                          accept="image/png,image/jpeg,image/gif,image/webp"
+                          onChange={(event) => handleImageChange(event, field.name)}
+                        />
+                        <small>Chọn ảnh PNG, JPEG, GIF hoặc WebP; tối đa 5 MB.</small>
+                        {imageFiles[field.name] && (
+                          <small>
+                            Đang chọn: {imageFiles[field.name].name}.
+                          </small>
+                        )}
+                        {form[field.name] && (
+                          <img
+                            className="admin-image-preview"
+                            src={imagePreviews[field.name] || (field.resolveImageUrl
+                              ? field.resolveImageUrl(form[field.name])
+                              : form[field.name])}
+                            alt={`${imageFiles[field.name] ? "Ảnh đang chọn" : "Ảnh hiện tại"}: ${field.label}`}
+                          />
+                        )}
+                        {!form[field.name] && imagePreviews[field.name] && (
+                          <img
+                            className="admin-image-preview"
+                            src={imagePreviews[field.name]}
+                            alt={`Ảnh đang chọn: ${field.label}`}
+                          />
+                        )}
+                      </>
                     ) : field.options ? (
                       <select name={field.name} value={form[field.name]} onChange={handleChange} required={field.required || (modal.mode === "create" && field.requiredOnCreate)}>
                         <option value="">-- Chọn --</option>

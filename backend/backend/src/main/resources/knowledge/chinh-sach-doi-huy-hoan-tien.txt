@@ -1,0 +1,9 @@
+TIÊU ĐỀ: Đổi vé, hủy booking và hoàn tiền
+
+Booking đang chờ có thể được hành khách hủy trên trang Vé của tôi.
+
+Booking đã xác nhận không thể tự hủy trên website. Hành khách cần liên hệ trực tiếp nhà xe để được hướng dẫn.
+
+RoadTicket hiện chưa có chính sách đổi vé hoặc hoàn tiền chung được áp dụng cho tất cả nhà xe. Hệ thống không xác định phí hủy, điều kiện hoàn tiền hoặc thời gian hoàn tiền.
+
+Trước khi thanh toán, hành khách cần hỏi nhà xe về điều kiện đổi/hủy, phí phát sinh và khả năng hoàn tiền của booking cụ thể. Không đưa ra cam kết về việc được hoàn tiền nếu nhà xe chưa xác nhận.

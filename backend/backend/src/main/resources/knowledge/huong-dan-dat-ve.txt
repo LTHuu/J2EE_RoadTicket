@@ -1,0 +1,12 @@
+TIÊU ĐỀ: Hướng dẫn tìm chuyến và đặt vé
+
+1. Nhập điểm đi, điểm đến và ngày khởi hành trên trang Đặt vé xe.
+2. So sánh các chuyến theo giờ khởi hành, nhà xe, giá vé và số chỗ còn trống.
+3. Chọn chuyến phù hợp. Hệ thống tự động gán ghế trống khi tạo booking.
+4. Chọn điểm đón hợp lệ của tuyến xe.
+5. Nhập họ tên và số điện thoại người đi. Email là thông tin tùy chọn.
+6. Kiểm tra lại chuyến, điểm đón, thông tin liên hệ và tổng tiền trước khi xác nhận booking.
+
+Giá vé mỗi ghế được lấy theo giá của chuyến. Tổng tiền phụ thuộc vào giá hiện tại và số ghế đặt. Hệ thống sẽ kiểm tra lại số chỗ trống khi tạo booking; nếu chỗ không còn đủ, booking sẽ không được tạo.
+
+Thông tin trên màn hình không thay thế xác nhận cuối cùng từ nhà xe.

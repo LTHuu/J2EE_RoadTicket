@@ -8,6 +8,8 @@ import backend.backend.dto.company.StopPointRequestDTO;
 import backend.backend.dto.company.UpdateVehicleSeatDTO;
 import backend.backend.dto.company.VehicleSeatDTO;
 import backend.backend.dto.UBCom.UBComDTO;
+import backend.backend.dto.buscompany.BusCompanyDTO;
+import backend.backend.dto.buscompany.BusCompanyProfileUpdateDTO;
 import backend.backend.dto.vehicle.VehicleCreateDTO;
 import backend.backend.dto.vehicle.VehicleDTO;
 import backend.backend.dto.vehicle.VehicleUpdateDTO;
@@ -19,6 +21,7 @@ import backend.backend.enums.UserRole;
 import backend.backend.repository.*;
 import backend.backend.mapper.VehicleMapper;
 import backend.backend.mapper.UBComMapper;
+import backend.backend.mapper.BusCompanyMapper;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -69,10 +72,54 @@ public class CompanyOperationService {
     private UBComMapper ubComMapper;
     @Autowired
     private VehicleSeatService vehicleSeatService;
+    @Autowired
+    private BusCompanyMapper busCompanyMapper;
+
+    @Transactional(readOnly = true)
+    public BusCompanyDTO getMyCompanyProfile(String email) {
+        Long companyId = resolveCompanyId(email, null);
+        BusCompany company = busCompanyRepository.findById(companyId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Không tìm thấy nhà xe"));
+        return busCompanyMapper.toDTO(company);
+    }
+
+    public BusCompanyDTO updateMyCompanyProfile(
+            String email, BusCompanyProfileUpdateDTO request) {
+        Long companyId = resolveCompanyId(email, null);
+        BusCompany company = busCompanyRepository.findById(companyId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Không tìm thấy nhà xe"));
+
+        String updatedName = request.getName().trim();
+        if (busCompanyRepository.existsByNameAndIdNot(updatedName, companyId)) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT, "Tên nhà xe đã được sử dụng");
+        }
+
+        company.setName(updatedName);
+        company.setDescription(request.getDescription());
+        company.setHotline(request.getHotline());
+        company.setEmail(request.getEmail());
+        company.setAddress(request.getAddress());
+        company.setLogoUrl(request.getLogoUrl());
+        company.setCoverUrl(request.getCoverUrl());
+        company.setLegalName(request.getLegalName());
+        company.setFoundedYear(request.getFoundedYear());
+        company.setFleetTypes(request.getFleetTypes());
+        company.setMainCorridors(request.getMainCorridors());
+        company.setAmenities(request.getAmenities());
+        company.setShuttlePolicy(request.getShuttlePolicy());
+        company.setCancellationPolicy(request.getCancellationPolicy());
+        company.setLuggagePolicy(request.getLuggagePolicy());
+
+        return busCompanyMapper.toDTO(busCompanyRepository.save(company));
+    }
 
     private Long resolveCompanyId(String email, Long companyId) {
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy user: " + email));
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Không tìm thấy tài khoản"));
         Long linkedCompanyId = userCompanyRepository.findCompanyIdByUserId(user.getId())
                 .orElse(null);
 

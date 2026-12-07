@@ -33,6 +33,7 @@ export const roleConfig = {
       items: [
         { label: "Đặt vé xe", path: "/" },
         { label: "Hướng dẫn", path: "/guide" },
+        { label: "Giới thiệu", path: "/about" },
         { label: "Nhà xe", path: "/bus-companies" },
         { label: "Vé của tôi", path: "/my-tickets" },
       ],
@@ -55,6 +56,8 @@ export const roleConfig = {
       },
       items: [
         { label: "Chuyến được phân công", path: "/operations/my-trips" },
+        { label: "Hành khách", path: "/operations/passengers" },
+        { label: "Check-in", path: "/operations/check-in" },
       ],
       showLogin: false,
       showTicketLookup: false,
@@ -75,6 +78,8 @@ export const roleConfig = {
       },
       items: [
         { label: "Chuyến được phân công", path: "/operations/my-trips" },
+        { label: "Hành khách", path: "/operations/passengers" },
+        { label: "Check-in", path: "/operations/check-in" },
       ],
       showLogin: false,
       showTicketLookup: false,
@@ -95,6 +100,8 @@ export const roleConfig = {
       },
       items: [
         { label: "Chuyến được phân công", path: "/operations/my-trips" },
+        { label: "Hành khách", path: "/operations/passengers" },
+        { label: "Check-in", path: "/operations/check-in" },
       ],
       showLogin: false,
       showTicketLookup: false,
@@ -145,6 +152,7 @@ export const roleConfig = {
         { label: "Vé", path: "/operations/tickets" },
         { label: "Nhân viên", path: "/operations/staff" },
         { label: "Thống kê", path: "/operations/statistics" },
+        { label: "Hồ sơ nhà xe", path: "/operations/profile" },
       ],
       showLogin: false,
       showTicketLookup: false,

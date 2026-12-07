@@ -1,0 +1,9 @@
+TIÊU ĐỀ: Giới thiệu RoadTicket
+
+RoadTicket là nền tảng hỗ trợ hành khách tra cứu chuyến xe và tạo booking trực tuyến, kết nối hành khách với các nhà xe.
+
+Hành khách có thể tìm chuyến theo điểm đi, điểm đến và ngày khởi hành; tham khảo giờ chạy, nhà xe, giá vé và số chỗ còn trống được hiển thị trên hệ thống.
+
+RoadTicket hiện tạo booking và giữ chỗ. Việc thanh toán và xác nhận dịch vụ cần thực hiện theo hướng dẫn của nhà xe. RoadTicket không thay thế nhà xe trong việc xác nhận lịch chạy, điều kiện vận chuyển hoặc chính sách dịch vụ.
+
+Thông tin giá, giờ chạy và chỗ trống có thể thay đổi. Hành khách nên xác nhận lại với nhà xe trước khi thanh toán.

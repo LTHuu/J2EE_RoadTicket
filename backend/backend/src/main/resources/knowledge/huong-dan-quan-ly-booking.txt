@@ -1,0 +1,7 @@
+TIÊU ĐỀ: Quản lý booking của tôi
+
+Khách hàng đăng nhập tài khoản và mở mục Vé của tôi để xem các booking gắn với tài khoản.
+
+Booking đang chờ có thể được hủy trên website. Booking đã bị hủy hoặc hết hạn không cần thao tác hủy thêm. Booking đã xác nhận không thể tự hủy trên website; vui lòng liên hệ nhà xe.
+
+Nếu cần thanh toán hoặc xác nhận thông tin chuyến, hãy liên hệ nhà xe qua hotline nếu được cung cấp trên chi tiết chuyến xe hoặc trang chi tiết nhà xe.

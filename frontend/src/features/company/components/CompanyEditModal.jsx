@@ -19,15 +19,17 @@ export default function CompanyEditModal({ company, onClose, onSave }) {
     description: company.description || '',
   });
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
       setSaving(true);
+      setError('');
       await onSave(form);
       onClose();
     } catch (err) {
-      alert(err.response?.data?.message || 'Cập nhật thất bại');
+      setError(err.response?.data?.message || err.message || 'Cập nhật thất bại');
     } finally {
       setSaving(false);
     }
@@ -43,6 +45,7 @@ export default function CompanyEditModal({ company, onClose, onSave }) {
             <input
               type="text"
               value={form.name}
+              maxLength={120}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
               required
             />
@@ -52,6 +55,7 @@ export default function CompanyEditModal({ company, onClose, onSave }) {
             <input
               type="text"
               value={form.legalName}
+              maxLength={255}
               onChange={(e) => setForm({ ...form, legalName: e.target.value })}
             />
           </label>
@@ -59,8 +63,9 @@ export default function CompanyEditModal({ company, onClose, onSave }) {
             <label>
               Hotline
               <input
-                type="text"
+                type="tel"
                 value={form.hotline}
+                maxLength={32}
                 onChange={(e) => setForm({ ...form, hotline: e.target.value })}
                 required
               />
@@ -69,7 +74,9 @@ export default function CompanyEditModal({ company, onClose, onSave }) {
               Năm thành lập
               <input
                 type="text"
+                inputMode="numeric"
                 value={form.foundedYear}
+                maxLength={4}
                 onChange={(e) => setForm({ ...form, foundedYear: e.target.value })}
               />
             </label>
@@ -79,6 +86,7 @@ export default function CompanyEditModal({ company, onClose, onSave }) {
             <input
               type="email"
               value={form.email}
+              maxLength={255}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
             />
           </label>
@@ -87,6 +95,7 @@ export default function CompanyEditModal({ company, onClose, onSave }) {
             <input
               type="text"
               value={form.address}
+              maxLength={1000}
               onChange={(e) => setForm({ ...form, address: e.target.value })}
             />
           </label>
@@ -95,6 +104,7 @@ export default function CompanyEditModal({ company, onClose, onSave }) {
             <input
               type="text"
               value={form.logoUrl}
+              maxLength={500}
               onChange={(e) => setForm({ ...form, logoUrl: e.target.value })}
             />
           </label>
@@ -103,6 +113,7 @@ export default function CompanyEditModal({ company, onClose, onSave }) {
             <input
               type="text"
               value={form.coverUrl}
+              maxLength={500}
               onChange={(e) => setForm({ ...form, coverUrl: e.target.value })}
             />
           </label>
@@ -111,6 +122,7 @@ export default function CompanyEditModal({ company, onClose, onSave }) {
             <input
               type="text"
               value={form.mainCorridors}
+              maxLength={2000}
               onChange={(e) => setForm({ ...form, mainCorridors: e.target.value })}
             />
           </label>
@@ -120,6 +132,7 @@ export default function CompanyEditModal({ company, onClose, onSave }) {
               type="text"
               placeholder="Ví dụ: Giường nằm 40 chỗ, Limousine 22 phòng"
               value={form.fleetTypes}
+              maxLength={2000}
               onChange={(e) => setForm({ ...form, fleetTypes: e.target.value })}
             />
           </label>
@@ -129,6 +142,7 @@ export default function CompanyEditModal({ company, onClose, onSave }) {
               type="text"
               placeholder="Ví dụ: Wi-Fi, Điều hòa 2 chiều, Cổng sạc USB"
               value={form.amenities}
+              maxLength={2000}
               onChange={(e) => setForm({ ...form, amenities: e.target.value })}
             />
           </label>
@@ -137,6 +151,7 @@ export default function CompanyEditModal({ company, onClose, onSave }) {
             <textarea
               rows="2"
               value={form.description}
+              maxLength={5000}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
             />
           </label>
@@ -145,6 +160,7 @@ export default function CompanyEditModal({ company, onClose, onSave }) {
             <textarea
               rows="2"
               value={form.shuttlePolicy}
+              maxLength={5000}
               onChange={(e) => setForm({ ...form, shuttlePolicy: e.target.value })}
             />
           </label>
@@ -153,6 +169,7 @@ export default function CompanyEditModal({ company, onClose, onSave }) {
             <textarea
               rows="2"
               value={form.cancellationPolicy}
+              maxLength={5000}
               onChange={(e) => setForm({ ...form, cancellationPolicy: e.target.value })}
             />
           </label>
@@ -161,12 +178,15 @@ export default function CompanyEditModal({ company, onClose, onSave }) {
             <textarea
               rows="2"
               value={form.luggagePolicy}
+              maxLength={5000}
               onChange={(e) => setForm({ ...form, luggagePolicy: e.target.value })}
             />
           </label>
 
+          {error && <p role="alert" style={{ color: '#b91c1c', margin: 0 }}>{error}</p>}
+
           <div className="modal-actions">
-            <button type="button" className="btn-secondary" onClick={onClose}>
+            <button type="button" className="btn-secondary" onClick={onClose} disabled={saving}>
               Hủy
             </button>
             <button type="submit" className="btn-roadticket-blue" disabled={saving}>

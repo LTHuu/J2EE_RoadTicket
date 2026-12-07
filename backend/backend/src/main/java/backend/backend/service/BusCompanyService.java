@@ -6,19 +6,25 @@ import backend.backend.dto.buscompany.BusCompanyUpdateDTO;
 import backend.backend.entity.BusCompany;
 import backend.backend.entity.Route;
 import backend.backend.entity.TripInfo;
+import backend.backend.enums.BusCompanyImageType;
+import backend.backend.enums.TripStatus;
 import backend.backend.mapper.BusCompanyMapper;
 import backend.backend.repository.BusCompanyRepository;
 import backend.backend.repository.TripRepository;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Duration;
+import java.time.LocalDateTime;
 import java.math.BigDecimal;
 import java.util.*;
+import org.springframework.web.multipart.MultipartFile;
 
 @Service
 @RequiredArgsConstructor
@@ -28,6 +34,7 @@ public class BusCompanyService {
     private final BusCompanyRepository busCompanyRepository;
     private final TripRepository tripRepository;
     private final BusCompanyMapper busCompanyMapper;
+    private final BusCompanyImageStorageService imageStorageService;
 
     @Transactional(readOnly = true)
     public List<BusCompanyDTO> getAllBusCompanies() {
@@ -44,7 +51,10 @@ public class BusCompanyService {
 
     // Tổng hợp các tuyến đường khai thác từ bảng trips của nhà xe
     public List<Map<String, Object>> getOperatingRoutesByCompanyId(Long companyId) {
-        List<TripInfo> companyTrips = tripRepository.findAllByCompanyId(companyId);
+        List<TripInfo> companyTrips = tripRepository.findUpcomingByCompanyId(
+                companyId,
+                LocalDateTime.now(),
+                List.of(TripStatus.SCHEDULED, TripStatus.BOARDING));
         Map<Long, Map<String, Object>> routeMap = new LinkedHashMap<>();
 
         for (TripInfo trip : companyTrips) {
@@ -121,8 +131,50 @@ public class BusCompanyService {
         return busCompanyMapper.toDTO(busCompanyRepository.save(company));
     }
 
+    public BusCompanyDTO uploadImage(
+            Long id, BusCompanyImageType imageType, MultipartFile file) {
+        BusCompany company = findBusCompany(id);
+        String oldImageUrl = imageType == BusCompanyImageType.LOGO
+                ? company.getLogoUrl()
+                : company.getCoverUrl();
+        String newImageUrl = imageStorageService.store(id, imageType, file);
+
+        if (imageType == BusCompanyImageType.LOGO) {
+            company.setLogoUrl(newImageUrl);
+        } else {
+            company.setCoverUrl(newImageUrl);
+        }
+
+        TransactionSynchronizationManager.registerSynchronization(
+                new TransactionSynchronization() {
+                    @Override
+                    public void afterCompletion(int status) {
+                        if (status == STATUS_COMMITTED) {
+                            imageStorageService.deleteStored(oldImageUrl);
+                        } else {
+                            imageStorageService.deleteStored(newImageUrl);
+                        }
+                    }
+                });
+
+        return busCompanyMapper.toDTO(busCompanyRepository.save(company));
+    }
+
     public void deleteBusCompany(Long id) {
-        busCompanyRepository.delete(findBusCompany(id));
+        BusCompany company = findBusCompany(id);
+        String logoUrl = company.getLogoUrl();
+        String coverUrl = company.getCoverUrl();
+        TransactionSynchronizationManager.registerSynchronization(
+                new TransactionSynchronization() {
+                    @Override
+                    public void afterCompletion(int status) {
+                        if (status == STATUS_COMMITTED) {
+                            imageStorageService.deleteStored(logoUrl);
+                            imageStorageService.deleteStored(coverUrl);
+                        }
+                    }
+                });
+        busCompanyRepository.delete(company);
     }
 
     private BusCompany findBusCompany(Long id) {

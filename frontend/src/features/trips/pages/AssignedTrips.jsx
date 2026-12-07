@@ -1,9 +1,8 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import {
   getMyAssignedTrips,
   getTripStopPoints,
-  getAssignedTripPassengers,
-  updatePassengerCheckIn,
 } from "../api.js";
 import "./assigned-trips.css";
 
@@ -36,8 +35,6 @@ export default function AssignedTripsPage() {
   const [tripsError, setTripsError] = useState("");
   const [stopsLoading, setStopsLoading] = useState(false);
   const [stopsError, setStopsError] = useState("");
-  const [passengers, setPassengers] = useState([]);
-  const [passengersLoading, setPassengersLoading] = useState(false);
 
   async function loadTrips() {
     setTripsLoading(true);
@@ -60,7 +57,6 @@ export default function AssignedTripsPage() {
   useEffect(() => {
     if (!selectedTrip) {
       setStopPoints([]);
-      setPassengers([]);
       setStopsError("");
       setStopsLoading(false);
       return undefined;
@@ -70,7 +66,6 @@ export default function AssignedTripsPage() {
     setStopPoints([]);
     setStopsError("");
     setStopsLoading(true);
-    setPassengersLoading(true);
 
     getTripStopPoints(selectedTrip.id)
       .then((data) => {
@@ -89,47 +84,19 @@ export default function AssignedTripsPage() {
         }
       });
 
-    getAssignedTripPassengers(selectedTrip.id)
-      .then((data) => {
-        if (!cancelled) setPassengers(Array.isArray(data) ? data : []);
-      })
-      .catch(() => {
-        if (!cancelled) setPassengers([]);
-      })
-      .finally(() => {
-        if (!cancelled) setPassengersLoading(false);
-      });
 
     return () => {
       cancelled = true;
     };
   }, [selectedTrip?.id, stopsRefreshKey]);
 
-  async function handleCheckIn(ticketId, checkedIn) {
-    if (!selectedTrip) return;
-    try {
-      const updated = await updatePassengerCheckIn(
-        selectedTrip.id,
-        ticketId,
-        checkedIn,
-      );
-      setPassengers((current) =>
-        current.map((passenger) =>
-          passenger.ticketId === ticketId ? updated : passenger,
-        ),
-      );
-    } catch (error) {
-      window.alert(error.message || "Không thể cập nhật check-in.");
-    }
-  }
-
   return (
     <section className="assigned-trips-page">
       <header className="assigned-trips-header">
         <div>
           <p className="assigned-trips-eyebrow">KHU VỰC NHÂN VIÊN</p>
-          <h1>Chuyến được phân công</h1>
-          <p>Chọn chuyến để xem thứ tự và địa chỉ các điểm dừng.</p>
+          <h1>Chuy&#7871;n &#273;&#432;&#7907;c ph&#226;n c&#244;ng</h1>
+          <p>Ch&#7885;n chuy&#7871;n &#273;&#432;&#7907;c ph&#226;n c&#244;ng &#273;&#7875; xem th&#7913; t&#7921; v&#224; &#273;&#7883;a ch&#7881; c&#225;c &#273;i&#7875;m d&#7915;ng.</p>
         </div>
         <button
           className="assigned-trips-refresh"
@@ -170,7 +137,7 @@ export default function AssignedTripsPage() {
                   onClick={() => setSelectedTrip(trip)}
                 >
                   <span className="assigned-trip-route">
-                    {trip.departureLocation} <span aria-hidden="true">→</span>{" "}
+              <span aria-hidden="true">&#128205;</span>
                     {trip.arrivalLocation}
                   </span>
                   <span className="assigned-trip-time">
@@ -192,9 +159,8 @@ export default function AssignedTripsPage() {
         <section className="stop-point-panel" aria-live="polite">
           {!selectedTrip ? (
             <div className="stop-point-placeholder">
-              <span aria-hidden="true">📍</span>
-              <h2>Điểm dừng của chuyến</h2>
-              <p>Chọn một chuyến ở danh sách để xem các điểm dừng.</p>
+              <span aria-hidden="true">&#128205;</span>
+              <p>Ch&#7885;n m&#7897;t chuy&#7871;n &#273;&#7875; xem c&#225;c &#273;i&#7875;m d&#7915;ng.</p>
             </div>
           ) : (
             <>
@@ -202,10 +168,14 @@ export default function AssignedTripsPage() {
                 <p className="assigned-trips-eyebrow">LỘ TRÌNH</p>
                 <h2>
                   {selectedTrip.departureLocation}{" "}
-                  <span aria-hidden="true">→</span>{" "}
+              <span aria-hidden="true">&#128205;</span>
                   {selectedTrip.arrivalLocation}
                 </h2>
                 <p>{formatDateTime(selectedTrip.departureTime)}</p>
+                <div className="assigned-trip-actions">
+                  <Link to={`/operations/passengers?tripId=${selectedTrip.id}`}>Xem hành khách</Link>
+                  <Link to={`/operations/check-in?tripId=${selectedTrip.id}`}>Mở check-in</Link>
+                </div>
               </div>
 
               {stopsLoading ? (
@@ -245,49 +215,6 @@ export default function AssignedTripsPage() {
                 </ol>
               )}
 
-              <div style={{ marginTop: "24px" }}>
-                <h2>Hành khách theo chuyến</h2>
-                {passengersLoading ? (
-                  <p className="assigned-trips-message">Đang tải hành khách...</p>
-                ) : passengers.length === 0 ? (
-                  <p className="assigned-trips-message">Chưa có hành khách.</p>
-                ) : (
-                  <div style={{ display: "grid", gap: "10px" }}>
-                    {passengers.map((passenger) => (
-                      <label
-                        key={passenger.ticketId}
-                        style={{
-                          display: "grid",
-                          gridTemplateColumns: "auto 1fr",
-                          gap: "12px",
-                          alignItems: "center",
-                          border: "1px solid #e2e8f0",
-                          borderRadius: "10px",
-                          padding: "12px",
-                        }}
-                      >
-                        <input
-                          type="checkbox"
-                          checked={passenger.checkedIn}
-                          onChange={(event) =>
-                            handleCheckIn(
-                              passenger.ticketId,
-                              event.target.checked,
-                            )
-                          }
-                        />
-                        <div>
-                          <strong>{passenger.passengerName}</strong>
-                          <div>Ghế {passenger.seatNumber} · {passenger.passengerPhone || "Không có số điện thoại"}</div>
-                          {passenger.pickupLocation && (
-                            <small>Điểm đón: {passenger.pickupLocation}</small>
-                          )}
-                        </div>
-                      </label>
-                    ))}
-                  </div>
-                )}
-              </div>
             </>
           )}
         </section>
@@ -295,3 +222,8 @@ export default function AssignedTripsPage() {
     </section>
   );
 }
+
+
+
+
+

@@ -3,11 +3,11 @@ import React from 'react';
 export default function CompanyInfoTab({ company }) {
   const fleetList = company.fleetTypes
     ? company.fleetTypes.split(',').map((item) => item.trim()).filter(Boolean)
-    : ['Xe giường nằm cao cấp', 'Xe Limousine'];
+    : [];
 
   const amenityList = company.amenities
     ? company.amenities.split(',').map((item) => item.trim()).filter(Boolean)
-    : ['Wi-Fi tốc độ cao', 'Điều hòa 2 chiều', 'Cổng sạc USB', 'Nước uống & Khăn lạnh'];
+    : [];
 
   return (
     <div className="info-grid">
@@ -18,7 +18,7 @@ export default function CompanyInfoTab({ company }) {
             <strong>Tên doanh nghiệp:</strong> {company.legalName || company.name}
           </li>
           <li>
-            <strong>Mã nhà xe:</strong> {company.code || `NX-${company.id}`}
+            <strong>Mã nhà xe:</strong> {company.code || 'Chưa cập nhật'}
           </li>
           <li>
             <strong>Năm thành lập:</strong> {company.foundedYear || 'Đang cập nhật'}
@@ -53,6 +53,7 @@ export default function CompanyInfoTab({ company }) {
               gap: '8px',
             }}
           >
+            {fleetList.length === 0 && <span>Chưa cập nhật.</span>}
             {fleetList.map((fleet) => (
               <span
                 key={fleet}
@@ -85,6 +86,7 @@ export default function CompanyInfoTab({ company }) {
               gap: '8px',
             }}
           >
+            {amenityList.length === 0 && <span>Chưa cập nhật.</span>}
             {amenityList.map((item) => (
               <span
                 key={item}
@@ -107,15 +109,15 @@ export default function CompanyInfoTab({ company }) {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '13.5px', color: '#475569', lineHeight: 1.55 }}>
           <div>
             <strong style={{ color: '#1e293b' }}>Chính sách trung chuyển:</strong>{' '}
-            {company.shuttlePolicy || 'Đón trả tại hệ thống bến xe và các văn phòng đại diện của nhà xe.'}
+            {company.shuttlePolicy || 'Nhà xe chưa cập nhật chính sách này.'}
           </div>
           <div>
             <strong style={{ color: '#1e293b' }}>Quy định đổi / hủy vé:</strong>{' '}
-            {company.cancellationPolicy || 'Hành khách vui lòng có mặt tại điểm đón trước giờ khởi hành 30 phút.'}
+            {company.cancellationPolicy || 'Nhà xe chưa cập nhật chính sách này.'}
           </div>
           <div>
             <strong style={{ color: '#1e293b' }}>Quy định hành lý:</strong>{' '}
-            {company.luggagePolicy || 'Miễn phí tối đa 20kg hành lý ký gửi tiêu chuẩn.'}
+            {company.luggagePolicy || 'Nhà xe chưa cập nhật chính sách này.'}
           </div>
         </div>
       </div>

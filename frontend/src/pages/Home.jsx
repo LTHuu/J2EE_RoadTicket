@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import {
   checkoutBooking,
   getAvailableSeats,
@@ -6,6 +7,7 @@ import {
   getPublicTripStopPoints,
 } from "@/features/booking/api.js";
 import { getAuthSession } from "@/features/auth/api.js";
+import { resolveCompanyImageUrl } from "@/features/company/api.js";
 import "./home.css";
 
 function formatPrice(value) {
@@ -34,7 +36,9 @@ function getLocalDate() {
 
 function TripImage({ trip }) {
   const [failed, setFailed] = useState(false);
-  const imageUrl = trip.companyCoverUrl || trip.companyLogoUrl;
+  const imageUrl = resolveCompanyImageUrl(
+    trip.companyCoverUrl || trip.companyLogoUrl,
+  );
 
   if (!imageUrl || failed) {
     return (
@@ -57,13 +61,15 @@ function TripImage({ trip }) {
 
 export default function HomePage() {
   const session = getAuthSession();
+  const [searchParams] = useSearchParams();
+  const routeSearch = searchParams.toString();
   const canBook = !session || session.role === "CUSTOMER";
   const [trips, setTrips] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [origin, setOrigin] = useState("");
-  const [destination, setDestination] = useState("");
-  const [travelDate, setTravelDate] = useState("");
+  const [origin, setOrigin] = useState(() => searchParams.get("from") || "");
+  const [destination, setDestination] = useState(() => searchParams.get("to") || "");
+  const [travelDate, setTravelDate] = useState(() => searchParams.get("date") || "");
   const [selectedTrip, setSelectedTrip] = useState(null);
   const [seats, setSeats] = useState([]);
   const [pickupStopPoints, setPickupStopPoints] = useState([]);
@@ -98,6 +104,13 @@ export default function HomePage() {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    const params = new URLSearchParams(routeSearch);
+    setOrigin(params.get("from") || "");
+    setDestination(params.get("to") || "");
+    setTravelDate(params.get("date") || "");
+  }, [routeSearch]);
 
   useEffect(() => {
     if (selectedTrip) {
@@ -364,14 +377,28 @@ export default function HomePage() {
                       <span>{trip.vehicleName || trip.vehicleType || "Xe khách"}</span>
                     </div>
                     <div className="trip-route">
-                      <div>
-                        <strong>{formatDateTime(trip.departureTime)}</strong>
-                        <span>{trip.departureLocation}</span>
+                      <div className="trip-route-point trip-route-departure">
+                        <span className="trip-route-label">ĐIỂM ĐI</span>
+                        <span className="trip-route-location">
+                          {trip.departureLocation}
+                        </span>
+                        <strong className="trip-route-time">
+                          {formatDateTime(trip.departureTime)}
+                        </strong>
                       </div>
-                      <div className="trip-route-line"><i /> <span>→</span> <i /></div>
-                      <div>
-                        <strong>{formatDateTime(trip.arrivalTime)}</strong>
-                        <span>{trip.arrivalLocation}</span>
+                      <div className="trip-route-line" aria-hidden="true">
+                        <i />
+                        <span>→</span>
+                        <i />
+                      </div>
+                      <div className="trip-route-point trip-route-arrival">
+                        <span className="trip-route-label">ĐIỂM ĐẾN</span>
+                        <span className="trip-route-location">
+                          {trip.arrivalLocation}
+                        </span>
+                        <strong className="trip-route-time">
+                          {formatDateTime(trip.arrivalTime)}
+                        </strong>
                       </div>
                     </div>
                     <div className="trip-card-meta">

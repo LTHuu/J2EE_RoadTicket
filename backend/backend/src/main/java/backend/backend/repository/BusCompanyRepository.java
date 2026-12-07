@@ -9,4 +9,5 @@ import java.util.Optional;
 @Repository
 public interface BusCompanyRepository extends JpaRepository<BusCompany, Long> {
     Optional<BusCompany> findByCode(String code);
+    boolean existsByNameAndIdNot(String name, Long id);
 }

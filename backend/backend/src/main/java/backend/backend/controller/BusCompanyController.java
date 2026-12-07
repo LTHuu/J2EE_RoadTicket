@@ -3,9 +3,12 @@ package backend.backend.controller;
 import backend.backend.dto.buscompany.BusCompanyCreateDTO;
 import backend.backend.dto.buscompany.BusCompanyDTO;
 import backend.backend.dto.buscompany.BusCompanyUpdateDTO;
+import backend.backend.enums.BusCompanyImageType;
 import backend.backend.service.BusCompanyService;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.bind.annotation.*;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -44,6 +47,14 @@ public class BusCompanyController {
             @PathVariable Long id,
             @Valid @RequestBody BusCompanyUpdateDTO dto) {
         return ResponseEntity.ok(busCompanyService.updateBusCompany(id, dto));
+    }
+
+    @PostMapping(value = "/{id}/images/{imageType}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<BusCompanyDTO> uploadImage(
+            @PathVariable Long id,
+            @PathVariable BusCompanyImageType imageType,
+            @RequestParam("file") MultipartFile file) {
+        return ResponseEntity.ok(busCompanyService.uploadImage(id, imageType, file));
     }
 
     @DeleteMapping("/{id}")

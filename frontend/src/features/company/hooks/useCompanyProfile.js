@@ -1,31 +1,45 @@
 import { useState, useEffect, useCallback } from 'react';
-import { getBusCompanyById, updateBusCompanyProfile } from '../api';
+import {
+  getBusCompanyById,
+  getMyBusCompanyProfile,
+  updateBusCompanyProfile,
+  updateMyBusCompanyProfile,
+} from '../api';
 
-export function useCompanyProfile(companyId) {
+export function useCompanyProfile(companyId, isOwnProfile = false) {
   const [company, setCompany] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
   const fetchProfile = useCallback(async () => {
-    if (!companyId) return;
+    if (!isOwnProfile && !companyId) return;
     try {
       setLoading(true);
       setError(null);
-      const data = await getBusCompanyById(companyId);
+      const data = isOwnProfile
+        ? await getMyBusCompanyProfile()
+        : await getBusCompanyById(companyId);
       setCompany(data);
     } catch (err) {
-      setError(err.response?.data?.message || 'Không thể tải thông tin nhà xe.');
+      setError(
+        err.response?.data?.message ||
+          err.response?.data?.detail ||
+          err.message ||
+          'Không thể tải thông tin nhà xe.',
+      );
     } finally {
       setLoading(false);
     }
-  }, [companyId]);
+  }, [companyId, isOwnProfile]);
 
   useEffect(() => {
     fetchProfile();
   }, [fetchProfile]);
 
   const updateProfile = async (updatedData) => {
-    const data = await updateBusCompanyProfile(companyId, updatedData);
+    const data = isOwnProfile
+      ? await updateMyBusCompanyProfile(updatedData)
+      : await updateBusCompanyProfile(companyId, updatedData);
     setCompany(data);
     return data;
   };

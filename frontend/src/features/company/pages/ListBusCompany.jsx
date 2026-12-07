@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { getAllBusCompanies } from '../api';
+import { getAllBusCompanies, resolveCompanyImageUrl } from '../api';
 import '../styles/CompanyProfile.css';
 
 const DEFAULT_BUS_ICON = 'https://cdn-icons-png.flaticon.com/512/3448/3448339.png';
@@ -50,10 +50,21 @@ export default function ListBusCompany() {
             {currentCompanies.map((company) => {
               const companyName = company.name || company.companyName || 'Nhà xe đối tác';
               const hotline = company.hotline || company.phone || 'Đang cập nhật';
-              const email = company.email || 'cskh@roadticket.vn';
-              const address = company.address || 'Hệ thống văn phòng toàn quốc';
-              const code = company.code || `NX-${company.id}`;
-              const logo = company.logoUrl || company.logo || DEFAULT_BUS_ICON;
+              const email = company.email || 'Chưa cập nhật';
+              const address = company.address || 'Chưa cập nhật';
+              const logo = resolveCompanyImageUrl(company.logoUrl || company.logo) || DEFAULT_BUS_ICON;
+              const profileTags = [
+                ...(company.fleetTypes || '').split(','),
+                ...(company.amenities || '').split(','),
+              ].map((item) => item.trim()).filter(Boolean);
+              const normalizedStatus = company.status?.toUpperCase();
+              const statusLabel = normalizedStatus === 'ACTIVE'
+                ? 'Đang hoạt động'
+                : normalizedStatus === 'INACTIVE'
+                  ? 'Tạm ngừng'
+                  : company.status
+                    ? `Trạng thái: ${company.status}`
+                    : 'Trạng thái chưa cập nhật';
 
               return (
                 <div
@@ -91,34 +102,35 @@ export default function ListBusCompany() {
                       <div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                           <h3 style={{ margin: 0, fontSize: '18px', color: '#0f172a' }}>{companyName}</h3>
-                          <span className="badge-verified">Đối tác xác thực</span>
-                          <span
-                            style={{
-                              fontSize: '12px',
-                              color: '#475569',
-                              background: '#f1f5f9',
-                              padding: '2px 8px',
-                              borderRadius: '6px',
-                              fontWeight: 600,
-                            }}
-                          >
-                            Mã: {code}
-                          </span>
-                        </div>
-                        <div style={{ fontSize: '13px', color: '#f59e0b', fontWeight: 600, marginTop: '4px' }}>
-                          ★ 4.8/5 <span style={{ color: '#64748b', fontWeight: 400 }}>(320+ đánh giá từ hành khách)</span>
+                          {company.code && (
+                            <span
+                              style={{
+                                fontSize: '12px',
+                                color: '#475569',
+                                background: '#f1f5f9',
+                                padding: '2px 8px',
+                                borderRadius: '6px',
+                                fontWeight: 600,
+                              }}
+                            >
+                              Mã: {company.code}
+                            </span>
+                          )}
                         </div>
                       </div>
                     </div>
 
                     <p style={{ margin: '0 0 12px', fontSize: '14px', color: '#475569', lineHeight: 1.5 }}>
-                      {company.description || 'Dịch vụ vận tải hành khách đường dài chất lượng cao.'}
+                      {company.description || 'Nhà xe chưa cập nhật nội dung giới thiệu.'}
                     </p>
 
-                    {/* TODO: Surface legalName, foundedYear, and mainCorridors in the company summary. */}
-                    {/* TODO: Replace fixed tags with company.fleetTypes and company.amenities from the API. */}
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-                      {['Xe giường nằm / Limousine', 'Đặt vé trực tuyến 24/7', 'Hỗ trợ đổi trả vé'].map((tag) => (
+                      {profileTags.length === 0 && (
+                        <span style={{ fontSize: '12px', color: '#64748b' }}>
+                          Dòng xe và tiện ích chưa được cập nhật.
+                        </span>
+                      )}
+                      {profileTags.map((tag) => (
                         <span
                           key={tag}
                           style={{
@@ -176,9 +188,14 @@ export default function ListBusCompany() {
                       flexShrink: 0,
                     }}
                   >
-                    {/* TODO: Render the real company status instead of always showing active. */}
-                    <span style={{ fontSize: '12px', color: '#16a34a', fontWeight: 600 }}>
-                      ● Đang hoạt động
+                    <span
+                      style={{
+                        fontSize: '12px',
+                        color: normalizedStatus === 'ACTIVE' ? '#16a34a' : '#64748b',
+                        fontWeight: 600,
+                      }}
+                    >
+                      ● {statusLabel}
                     </span>
                     <button
                       type="button"

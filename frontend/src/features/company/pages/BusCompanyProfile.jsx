@@ -7,16 +7,15 @@ import CompanyRoutesTab from '../components/CompanyRoutesTab';
 import CompanyEditModal from '../components/CompanyEditModal';
 import '../styles/CompanyProfile.css';
 
-export default function BusCompanyProfile() {
+export default function BusCompanyProfile({ management = false }) {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { company, loading, error, updateProfile } = useCompanyProfile(id || 1);
+  const { company, loading, error, updateProfile } = useCompanyProfile(
+    management ? null : id,
+    management,
+  );
   const [activeTab, setActiveTab] = useState('routes');
   const [isEditing, setIsEditing] = useState(false);
-
-  const canEdit = Boolean(
-    localStorage.getItem('accessToken') || localStorage.getItem('token')
-  );
 
   if (loading) {
     return <div className="company-profile-container">Đang tải thông tin nhà xe...</div>;
@@ -24,7 +23,7 @@ export default function BusCompanyProfile() {
 
   if (error) {
     return (
-      <div className="company-profile-container" style={{ color: '#dc2626' }}>
+      <div className="company-profile-container" role="alert" style={{ color: '#dc2626' }}>
         {error}
       </div>
     );
@@ -34,13 +33,17 @@ export default function BusCompanyProfile() {
 
   return (
     <div className="company-profile-container">
-      <button className="back-link-btn" onClick={() => navigate(-1)}>
-        ← Quay lại danh sách nhà xe
+      <button
+        className="back-link-btn"
+        onClick={() => navigate(management ? '/operations/tickets' : '/bus-companies')}
+      >
+        {management ? '← Về trang điều hành' : '← Quay lại danh sách nhà xe'}
       </button>
 
       <CompanyHeroBanner
         company={company}
-        canEdit={canEdit}
+        canEdit={management}
+        showOperations={management}
         onOpenEdit={() => setIsEditing(true)}
       />
 
