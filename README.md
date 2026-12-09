@@ -129,6 +129,22 @@ của IDE thay thế. Với `APP_BACKEND_URL`, `DB_URL`, `DB_USERNAME`, `DB_PASS
 `JWT_SECRET` hoặc `CORS_ALLOWED_ORIGINS`, tiếp tục dùng environment variables
 theo bảng trên khi cần giá trị riêng.
 
+#### Cập nhật schema khi bật thanh toán VNPay
+
+`payments.method` cần là `VARCHAR`, không phải MySQL `ENUM`, vì enum Java có thể
+được mở rộng theo thời gian. Với cấu hình mặc định
+`spring.jpa.hibernate.ddl-auto=update`, backend sẽ đổi cột `ENUM` hiện tại sang
+`VARCHAR(32)` khi khởi động. Nếu môi trường tắt tự động cập nhật schema, chạy
+lệnh sau một lần trên database đó trước khi thử thanh toán:
+
+```sql
+ALTER TABLE payments
+    MODIFY COLUMN method VARCHAR(32) NOT NULL;
+```
+
+Lệnh này giữ nguyên các giá trị phương thức đã lưu. Entity cũng khai báo kiểu
+`VARCHAR(32)` để schema mới được tạo đúng.
+
 ### Khởi chạy
 
 Ở terminal thứ nhất:

@@ -29,7 +29,7 @@ public class Payment {
 
     @NotNull
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @Column(nullable = false, length = 32, columnDefinition = "varchar(32)")
     private PaymentMethod method;
 
     @Enumerated(EnumType.STRING)

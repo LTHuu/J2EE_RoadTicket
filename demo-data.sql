@@ -4,6 +4,10 @@
 -- This seed is intended for an empty demo database. IDs are explicit for readable relationships.
 USE railway;
 SET NAMES utf8mb4;
+-- Older databases may have a MySQL ENUM that does not contain VNPAY.
+ALTER TABLE payments
+    MODIFY COLUMN method VARCHAR(32) NOT NULL;
+
 SET FOREIGN_KEY_CHECKS = 0;
 TRUNCATE TABLE payments;
 TRUNCATE TABLE tickets;
@@ -116,7 +120,7 @@ INSERT INTO tickets (id,ticket_code,booking_id,trip_id,seat_id,passenger_id,pric
 (12,'DEMO-TICKET-0012',12,12,33,12,275000,'CONFIRMED','Đà Nẵng','Quy Nhơn');
 INSERT INTO payments (id,booking_id,amount,method,status,transaction_reference,created_at,paid_at) VALUES
 (1,1,180000,'BANK_TRANSFER','SUCCESS','DEMO-PAY-0001',NOW(),NOW()),(2,2,175000,'E_WALLET','SUCCESS','DEMO-PAY-0002',NOW(),NOW()),
-(3,3,220000,'CARD','SUCCESS','DEMO-PAY-0003',NOW(),NOW()),(4,4,210000,'BANK_TRANSFER','PENDING','DEMO-PAY-0004',NOW(),NULL),
+(3,3,220000,'CARD','SUCCESS','DEMO-PAY-0003',NOW(),NOW()),(4,4,210000,'VNPAY','PENDING','DEMO-PAY-0004',NOW(),NULL),
 (5,5,350000,'E_WALLET','SUCCESS','DEMO-PAY-0005',NOW(),NOW()),(6,6,340000,'CASH','SUCCESS','DEMO-PAY-0006',NOW(),NOW()),
 (7,7,150000,'BANK_TRANSFER','SUCCESS','DEMO-PAY-0007',NOW(),NOW()),(8,8,145000,'CARD','PENDING','DEMO-PAY-0008',NOW(),NULL),
 (9,9,90000,'CASH','SUCCESS','DEMO-PAY-0009',NOW(),NOW()),(10,10,95000,'E_WALLET','SUCCESS','DEMO-PAY-0010',NOW(),NOW()),
