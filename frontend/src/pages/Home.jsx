@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
   checkoutBooking,
+  createVnpayPayment,
   getAvailableSeats,
   getPublicTrips,
   getPublicTripStopPoints,
@@ -85,6 +86,7 @@ export default function HomePage() {
   const [submitting, setSubmitting] = useState(false);
   const [checkoutError, setCheckoutError] = useState("");
   const [confirmation, setConfirmation] = useState(null);
+  const [startingPayment, setStartingPayment] = useState(false);
   const checkoutRef = useRef(null);
 
   useEffect(() => {
@@ -240,6 +242,23 @@ export default function HomePage() {
     }
   }
 
+  async function payWithVnpay() {
+    if (!confirmation?.bookingId || !confirmation?.bookingCode) return;
+    setStartingPayment(true);
+    setCheckoutError("");
+    try {
+      const result = await createVnpayPayment(
+        confirmation.bookingId,
+        confirmation.bookingCode,
+      );
+      // Chỉ nhận URL thanh toán từ backend sau khi backend đã ký bằng secret key.
+      window.location.assign(result.paymentUrl);
+    } catch (paymentError) {
+      setCheckoutError(paymentError.message || "Không thể khởi tạo thanh toán VNPAY.");
+      setStartingPayment(false);
+    }
+  }
+
   return (
     <div className="booking-page">
       <section className="booking-hero">
@@ -338,8 +357,12 @@ export default function HomePage() {
               </p>
               <p className="confirmation-expiry">
                 Chỗ được giữ đến {formatDateTime(confirmation.expiresAt)}.
-                Vui lòng liên hệ nhà xe để hoàn tất thanh toán.
+                Hoàn tất thanh toán trong thời gian giữ chỗ.
               </p>
+              {checkoutError && <div className="booking-alert" role="alert">{checkoutError}</div>}
+              <button type="button" onClick={payWithVnpay} disabled={startingPayment}>
+                {startingPayment ? "Đang chuyển đến VNPAY..." : "Thanh toán bằng VNPAY"}
+              </button>
             </div>
           </section>
         )}
@@ -562,7 +585,7 @@ export default function HomePage() {
                     : `Giữ ${seatCount} ghế trong 15 phút`}
                 </button>
                 <p className="checkout-note">
-                  Chỗ được giữ trong 15 phút. Thanh toán chưa được thực hiện trên website.
+                  Chỗ được giữ trong 15 phút. Sau khi tạo booking, bạn có thể thanh toán qua VNPAY sandbox.
                 </p>
               </form>
             </div>

@@ -1,5 +1,48 @@
 # Website quản lý bán vé xe đường dài
 
+## Kiến trúc tổng thể
+
+RoadTicket gồm frontend React gọi REST API của backend Spring Boot. Backend xử lý nghiệp vụ theo các lớp controller, service và repository, lưu dữ liệu bằng MySQL/JPA; các tích hợp ngoài gồm đăng nhập Google, SMTP và Gemini chatbot.
+
+<!-- mermaid-checked: no \n, no em-dash/en-dash, no {} in labels, subgraphs are id["label"], arrows are -->|"label"|, all subgraphs closed by end, ids unique -->
+~~~mermaid
+flowchart TD
+    subgraph Client["Client"]
+        Browser["Web browser"]
+        Frontend["React SPA"]
+    end
+    subgraph Backend["Backend - Spring Boot"]
+        Security["Spring Security and JWT"]
+        Api["REST controllers"]
+        Services["Business services"]
+        Repositories["Spring Data JPA"]
+    end
+    subgraph Data["Data and files"]
+        MySQL[("MySQL")]
+        Uploads[("Local image uploads")]
+        Knowledge["Chatbot knowledge files"]
+    end
+    subgraph External["External services"]
+        Google["Google Identity"]
+        SMTP["SMTP server"]
+        Gemini["Gemini API"]
+    end
+
+    Browser -->|"loads"| Frontend
+    Frontend -->|"JSON requests and JWT"| Security
+    Security -->|"authorizes"| Api
+    Api -->|"dispatches"| Services
+    Services -->|"queries and updates"| Repositories
+    Repositories -->|"JPA and SQL"| MySQL
+    Services -->|"reads and writes images"| Uploads
+    Services -->|"sends mail"| SMTP
+    Frontend -.->|"Google sign-in"| Google
+    Services -->|"chat requests"| Gemini
+    Services -->|"retrieves context"| Knowledge
+~~~
+
+Chi tiết công nghệ và quan hệ giữa các thành phần nằm trong [sơ đồ kiến trúc chi tiết](.github/modernize/assessment/engines/facts/architecture-diagram.md). ERD và class diagram bên dưới mô tả mô hình dữ liệu backend.
+
 ## Cài đặt và cấu hình môi trường
 
 ### Yêu cầu
@@ -114,18 +157,20 @@ tự, mật khẩu từ 8 đến 72 ký tự. Mật khẩu được mã hóa BCr
 không cấu hình các biến này, bước khởi tạo admin sẽ được bỏ qua. Tài khoản đã
 tồn tại sẽ không bị cập nhật hoặc tự nâng quyền.
 
-Tài liệu này mô tả vai trò và quan hệ của 13 entity hiện có trong backend. Mã nguồn nằm tại [thư mục entity](backend/backend/src/main/java/backend/backend/entity).
+Tài liệu này mô tả vai trò và quan hệ của 15 entity hiện có trong backend. Mã nguồn nằm tại [thư mục entity](backend/backend/src/main/java/backend/backend/entity).
 
 ## Vai trò từng entity
 
 | Entity | Bảng dữ liệu | Vai trò | Dữ liệu chính |
 | --- | --- | --- | --- |
 | `User` | `users` | Tài khoản sử dụng hệ thống, có thể là khách hàng, nhân viên, nhà xe hoặc quản trị viên. | Username, mật khẩu, email, điện thoại, quyền `role`. |
+| `EmailVerificationToken` | `email_verification_tokens` | Token xác minh email gắn với một tài khoản. | Hash token, thời hạn, thời điểm sử dụng. |
+| `PasswordChangeToken` | `password_change_tokens` | Token xác nhận đổi mật khẩu gắn với một tài khoản. | Hash token, hash mật khẩu chờ xác nhận, thời hạn, thời điểm sử dụng. |
 | `BusCompany` | `bus_companies` | Nhà xe cung cấp dịch vụ vận chuyển. | Tên nhà xe, mô tả. |
 | `User_BusCom` | `user_companies` | Ghi nhận một tài khoản là thành viên của một nhà xe. Đây là entity trung gian giữa User và BusCompany. | Tài khoản, nhà xe, chức vụ `position`, trạng thái `active`. |
 | `Vehicle` | `vehicles` | Xe thuộc nhà xe, được sử dụng để chạy các chuyến. | Nhà xe, biển số, tên xe, loại xe, sức chứa, trạng thái hoạt động. |
 | `Seat` | `seats` | Một ghế hoặc giường cố định trên xe. | Xe, số ghế, tầng, trạng thái hoạt động. |
-| `Route` | `routes` | Tuyến đường giữa điểm đi và điểm đến, có thể được sử dụng cho nhiều chuyến. | Điểm đi, điểm đến, khoảng cách km, thời gian dự kiến phút. |
+| `Route` | `routes` | Tuyến đường giữa điểm đi và điểm đến; có thể gắn với một nhà xe và được dùng cho nhiều chuyến. | Nhà xe tùy chọn, điểm đi, điểm đến, khoảng cách km, thời gian dự kiến phút. |
 | `StopPoint` | `stop_point` | Điểm đón khách dọc theo một tuyến, được sắp xếp theo thứ tự trên tuyến. | Tuyến, tên điểm dừng, địa chỉ, thứ tự, trạng thái hoạt động. |
 | `TripInfo` | `trips` | Một chuyến xe cụ thể có lịch khởi hành, xe sử dụng và giá vé. | Tuyến, xe, giờ đi, giờ đến, giá vé, trạng thái chuyến. |
 | `TripStaff` | `trip_staff` | Phân công một thành viên nhà xe tham gia một chuyến cụ thể. | Chuyến, thành viên `User_BusCom`, chức vụ trên chuyến. |
@@ -141,8 +186,11 @@ Trong sơ đồ, `||` nghĩa là đúng một, `o|` là không có hoặc một,
 ```mermaid
 erDiagram
     User ||--o{ User_BusCom : "tham gia"
+    User ||--o{ EmailVerificationToken : "xac minh email"
+    User ||--o{ PasswordChangeToken : "doi mat khau"
     BusCompany ||--o{ User_BusCom : "co thanh vien"
     BusCompany ||--o{ Vehicle : "so huu"
+    BusCompany o|--o{ Route : "quan ly tuy chon"
     Vehicle ||--o{ Seat : "co ghe"
     Vehicle ||--o{ TripInfo : "duoc su dung"
     Route ||--o{ TripInfo : "co chuyen"
@@ -157,15 +205,64 @@ erDiagram
     Passenger ||--o{ Ticket : "su dung"
 ```
 
+## Class diagram
+
+Sơ đồ lớp dưới đây tập trung vào 15 entity JPA và các liên kết khóa ngoại; các DTO, enum và phương thức được lược bỏ để dễ đọc.
+
+```mermaid
+classDiagram
+    class User {
+        Long id
+        String username
+        UserRole role
+    }
+    class EmailVerificationToken
+    class PasswordChangeToken
+    class BusCompany
+    class User_BusCom
+    class Vehicle
+    class Seat
+    class Route
+    class StopPoint
+    class TripInfo
+    class TripStaff
+    class Passenger
+    class Booking
+    class Ticket
+    class Payment
+
+    User_BusCom "0..*" --> "1" User : user
+    User_BusCom "0..*" --> "1" BusCompany : busCompany
+    EmailVerificationToken "0..*" --> "1" User : user
+    PasswordChangeToken "0..*" --> "1" User : user
+    Vehicle "0..*" --> "1" BusCompany : busCompany
+    Route "0..*" --> "0..1" BusCompany : busCompany
+    Seat "0..*" --> "1" Vehicle : vehicle
+    StopPoint "0..*" --> "1" Route : route
+    TripInfo "0..*" --> "1" Route : route
+    TripInfo "0..*" --> "1" Vehicle : vehicle
+    TripStaff "0..*" --> "1" TripInfo : trip
+    TripStaff "0..*" --> "1" User_BusCom : staff
+    Booking "0..*" --> "0..1" User : user
+    Ticket "0..*" --> "1" Booking : booking
+    Ticket "0..*" --> "1" TripInfo : trip
+    Ticket "0..*" --> "1" Seat : seat
+    Ticket "0..*" --> "1" Passenger : passenger
+    Payment "0..*" --> "1" Booking : booking
+```
+
 ## Chi tiết quan hệ và khóa ngoại
 
 Mỗi quan hệ bên dưới được ánh xạ bằng `@ManyToOne(fetch = FetchType.LAZY)` ở entity chứa khóa ngoại. Nhìn từ phía entity cha, đây là quan hệ một–nhiều.
 
 | Entity chứa khóa ngoại | Thuộc tính Java | Cột khóa ngoại | Entity được tham chiếu | Ý nghĩa |
 | --- | --- | --- | --- | --- |
+| `EmailVerificationToken` | `user` | `user_id` | `User` | Một tài khoản có thể có nhiều token xác minh email. |
+| `PasswordChangeToken` | `user` | `user_id` | `User` | Một tài khoản có thể có nhiều token đổi mật khẩu. |
 | `User_BusCom` | `user` | `user_id` | `User` | Một tài khoản có thể tham gia nhiều nhà xe. |
 | `User_BusCom` | `busCompany` | `company_id` | `BusCompany` | Một nhà xe có thể có nhiều thành viên. |
 | `Vehicle` | `busCompany` | `company_id` | `BusCompany` | Một nhà xe sở hữu nhiều xe; mỗi xe thuộc một nhà xe. |
+| `Route` | `busCompany` | `bus_company_id` | `BusCompany` | Một tuyến có thể không gắn nhà xe hoặc thuộc một nhà xe; nhà xe có thể quản lý nhiều tuyến. |
 | `Seat` | `vehicle` | `vehicle_id` | `Vehicle` | Một xe có nhiều ghế; mỗi ghế thuộc một xe. |
 | `TripInfo` | `route` | `route_id` | `Route` | Một tuyến có nhiều chuyến; mỗi chuyến chạy trên một tuyến. |
 | `StopPoint` | `route` | `route_id` | `Route` | Một tuyến có nhiều điểm đón; mỗi điểm dừng thuộc một tuyến. |
@@ -179,7 +276,7 @@ Mỗi quan hệ bên dưới được ánh xạ bằng `@ManyToOne(fetch = Fetch
 | `Ticket` | `passenger` | `passenger_id` | `Passenger` | Một hành khách có thể có nhiều vé; mỗi vé gắn với một hành khách. |
 | `Payment` | `booking` | `booking_id` | `Booking` | Một đơn có thể có nhiều lần thử thanh toán; mỗi lần thuộc một đơn. |
 
-Tất cả khóa ngoại trong bảng trên đều bắt buộc ở cơ sở dữ liệu, ngoại trừ `Booking.user_id`.
+Tất cả khóa ngoại trong bảng trên đều bắt buộc ở cơ sở dữ liệu, ngoại trừ `Booking.user_id` và `Route.bus_company_id`.
 
 Hai quan hệ nhiều–nhiều được biểu diễn thông qua entity trung gian:
 
@@ -194,7 +291,7 @@ Code hiện chỉ khai báo quan hệ một chiều. Ví dụ `Ticket` có thu�
 
 `Route` mô tả tuyến, ví dụ TP.HCM → Đà Lạt. `TripInfo` mô tả một chuyến chạy trên tuyến đó, ví dụ khởi hành lúc 22:00 ngày 10/10/2026 bằng xe 51B-12345. Cùng một tuyến có thể có nhiều chuyến với giờ đi, xe và giá khác nhau.
 
-Nhà xe của một chuyến được xác định qua `TripInfo.vehicle.busCompany`. Hiện `Route` không gắn trực tiếp với nhà xe nên nhiều nhà xe có thể sử dụng cùng một tuyến.
+Nhà xe của một chuyến được xác định qua `TripInfo.vehicle.busCompany`. `Route.busCompany` là liên kết tùy chọn; khi không được chỉ định, cùng một tuyến có thể được dùng bởi nhiều nhà xe thông qua các xe và chuyến tương ứng.
 
 ### Route và StopPoint
 

@@ -2,9 +2,9 @@ TIÊU ĐỀ: Giữ chỗ và thanh toán
 
 Sau khi tạo booking, chỗ được giữ trong 15 phút.
 
-Website hiện chưa thực hiện thanh toán trực tuyến thật. Hành khách cần liên hệ nhà xe để được hướng dẫn thanh toán và xác nhận dịch vụ.
+Hành khách có thể thanh toán qua VNPAY khi cổng thanh toán được cấu hình và bật cho môi trường hiện tại. Sau khi thanh toán, hãy kiểm tra trạng thái booking trên website.
 
-Mục “Thanh toán giả lập” trong bản hiện tại chỉ phục vụ kiểm thử, không xử lý giao dịch tiền thật.
+Booking được giữ tối đa 15 phút. Nếu khoản thanh toán được ghi nhận sau khi booking hết hạn, hệ thống có thể yêu cầu liên hệ nhà xe để đối soát.
 
 Nếu nhà xe cung cấp hotline, thông tin này được hiển thị trong chi tiết chuyến xe hoặc trang chi tiết nhà xe. Khi liên hệ, hành khách nên cung cấp mã booking và kiểm tra thời hạn giữ chỗ.
 

@@ -57,9 +57,9 @@ export default function GuidePage() {
             <div>
               <h2>Giữ chỗ và thanh toán</h2>
               <p>
-                Sau khi tạo booking, chỗ được giữ trong 15 phút. Website hiện
-                chưa thực hiện thanh toán trực tuyến thật; vui lòng liên hệ
-                nhà xe để được hướng dẫn thanh toán và xác nhận dịch vụ.
+                Sau khi tạo booking, chỗ được giữ trong 15 phút. Bạn có thể chọn
+                thanh toán bằng VNPAY nếu cổng thanh toán được bật cho môi trường này.
+                Hãy kiểm tra trạng thái booking sau khi thanh toán.
               </p>
               <p>
                 Nếu nhà xe cung cấp hotline, thông tin này được hiển thị

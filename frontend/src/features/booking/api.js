@@ -80,9 +80,14 @@ export function cancelMyBooking(bookingId) {
   });
 }
 
-export function mockPayment(bookingId) {
-  return request(`/api/bookings/${bookingId}/mock-payment`, {
-    method: "POST",
-    authenticated: true,
+// Backend tạo URL ký số; frontend chỉ điều hướng sang VNPAY, không giữ secret key.
+export function createVnpayPayment(bookingId, bookingCode) {
+  return request("/api/payment/vnpay/create", {
+    body: { bookingId, bookingCode },
   });
+}
+
+// Mã booking ngẫu nhiên được dùng để tra trạng thái sau khi khách quay về từ cổng thanh toán.
+export function getVnpayPaymentStatus(bookingCode) {
+  return request(`/api/payment/vnpay/status?bookingCode=${encodeURIComponent(bookingCode)}`);
 }

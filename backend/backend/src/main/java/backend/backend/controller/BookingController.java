@@ -59,14 +59,6 @@ public class BookingController {
         return ResponseEntity.ok(java.util.Map.of("message", "Đã hủy booking"));
     }
 
-    @PostMapping("/{bookingId}/mock-payment")
-    public ResponseEntity<?> mockPayment(
-            @PathVariable Long bookingId,
-            @AuthenticationPrincipal Jwt jwt) {
-        return ResponseEntity.ok(
-                bookingService.mockPayment(requireUserId(jwt), bookingId));
-    }
-
     private Long requireUserId(Jwt jwt) {
         if (jwt == null) {
             throw new ResponseStatusException(

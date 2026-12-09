@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { cancelMyBooking, getMyBookings } from "../../booking/api";
+import { cancelMyBooking, createVnpayPayment, getMyBookings } from "../../booking/api";
 import "./my-tickets.css";
 
 const BOOKING_STATUS = {
@@ -139,6 +139,19 @@ export default function MyTicketsPage() {
     } catch (cancelError) {
       setActionError(cancelError.message || "Không thể hủy booking.");
     } finally {
+      setActioningBookingId(null);
+    }
+  }
+
+  async function handlePayBooking(booking) {
+    setActionError("");
+    setActioningBookingId(booking.id);
+    try {
+      const result = await createVnpayPayment(booking.id, booking.bookingCode);
+      // Có thể thử lại giao dịch còn hạn ngay từ danh sách vé nếu lần trước bị hủy/thất bại.
+      window.location.assign(result.paymentUrl);
+    } catch (paymentError) {
+      setActionError(paymentError.message || "Không thể bắt đầu thanh toán VNPAY.");
       setActioningBookingId(null);
     }
   }
@@ -330,9 +343,16 @@ export default function MyTicketsPage() {
                     {booking.status === "PENDING" ? (
                       <div className="my-booking-pending-actions">
                         <p>
-                          Thanh toán trực tiếp với nhà xe; website hiện chưa
-                          hỗ trợ thanh toán trực tuyến.
+                          Booking đang chờ thanh toán. Bạn có thể hoàn tất qua VNPAY
+                          trong thời gian giữ chỗ hoặc liên hệ nhà xe để được hỗ trợ.
                         </p>
+                        <button
+                          type="button"
+                          onClick={() => handlePayBooking(booking)}
+                          disabled={isActioning}
+                        >
+                          {isActioning ? "Đang chuyển đến VNPAY..." : "Thanh toán VNPAY"}
+                        </button>
                         <button
                           type="button"
                           className="my-booking-cancel"

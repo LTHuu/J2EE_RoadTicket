@@ -57,6 +57,8 @@ public class SecurityConfig {
                         .permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/bookings/checkout")
                         .permitAll()
+                        // VNPAY gọi IPN từ máy chủ của họ, không có JWT người dùng.
+                        .requestMatchers("/api/payment/vnpay/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/ubcoms", "/api/ubcoms/**")
                         .hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/ubcoms", "/api/ubcoms/**")

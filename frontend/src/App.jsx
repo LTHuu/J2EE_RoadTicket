@@ -27,6 +27,7 @@ import ProfilePage from "./features/profile/pages/Profile.jsx";
 import ConfirmPasswordChangePage from "./features/profile/pages/ConfirmPasswordChange.jsx";
 import CustomerChatWidget from "./features/chatbot/components/CustomerChatWidget.jsx";
 import MyTicketsPage from "./features/tickets/pages/MyTickets.jsx";
+import PaymentResultPage from "./features/payment/pages/PaymentResult.jsx";
 import CompanyStatisticsPage from "./features/company/pages/CompanyStatisticsPage.jsx";
 import { roleConfig } from "./config/roleConfig.js";
 import {
@@ -76,6 +77,7 @@ export default function App() {
           <Route path="/bus-companies" element={<BusCompanyPage />} />
           <Route path="/guide" element={<GuidePage />} />
           <Route path="/about" element={<AboutPage />} />
+          <Route path="/payment/result" element={<PaymentResultPage />} />
           {/* Admin routes */}
 <Route
   path="/admin"

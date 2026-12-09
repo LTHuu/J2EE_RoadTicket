@@ -92,32 +92,6 @@ public class BookingService {
         });
     }
 
-    public Map<String, Object> mockPayment(Long userId, Long bookingId) {
-        Booking booking = bookingRepository.findById(bookingId)
-        .orElseThrow(() -> new ResponseStatusException(
-                HttpStatus.NOT_FOUND, "Không tìm thấy booking"));
-        if (booking.getUser() == null || !booking.getUser().getId().equals(userId)) {
-            throw new ResponseStatusException(
-            HttpStatus.FORBIDDEN, "Booking không thuộc tài khoản này");
-        }
-        if (booking.getStatus() == BookingStatus.CANCELLED
-        || booking.getStatus() == BookingStatus.EXPIRED) {
-            throw new ResponseStatusException(
-            HttpStatus.CONFLICT, "Booking đã hủy hoặc đã hết hạn");
-        }
-        if (booking.getStatus() == BookingStatus.CONFIRMED) {
-            return toBookingMap(booking);
-        }
-
-        booking.setStatus(BookingStatus.CONFIRMED);
-        bookingRepository.save(booking);
-        ticketRepository.findAllByBooking_Id(bookingId).forEach(ticket -> {
-            ticket.setStatus(TicketStatus.CONFIRMED);
-            ticketRepository.save(ticket);
-        });
-        return toBookingMap(booking);
-    }
-
     @Scheduled(fixedDelay = 60000)
     public void expirePendingBookings() {
         LocalDateTime now = LocalDateTime.now();

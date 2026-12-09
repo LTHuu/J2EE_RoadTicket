@@ -6,10 +6,12 @@ Các entity dùng Jakarta Persistence và Lombok, theo cấu trúc có sẵn c�
 | --- | --- |
 | BusCompany | Nhà xe. |
 | User | Tài khoản đăng nhập. |
+| EmailVerificationToken | Token xác minh email thuộc một tài khoản. |
+| PasswordChangeToken | Token xác nhận đổi mật khẩu thuộc một tài khoản. |
 | User_BusCom | Thành viên của nhà xe, kèm chức vụ và trạng thái hoạt động. |
 | Vehicle | Xe thuộc một nhà xe, có biển số duy nhất, loại xe và sức chứa. |
 | Seat | Ghế của xe; số ghế duy nhất trong cùng xe. |
-| Route | Tuyến đi, điểm đến, khoảng cách (km), thời gian dự kiến (phút). |
+| Route | Tuyến đi, điểm đến, khoảng cách (km), thời gian dự kiến (phút), và nhà xe tùy chọn. |
 | StopPoint | Điểm đón khách trên một tuyến, có tên, địa chỉ, thứ tự duy nhất trong tuyến và trạng thái hoạt động. |
 | TripInfo | Chuyến cụ thể trên một tuyến, sử dụng một xe; giờ đi, giờ đến và giá vé. |
 | TripStaff | Phân công thành viên nhà xe cho chuyến; một thành viên chỉ xuất hiện một lần trong cùng chuyến. |
@@ -31,4 +33,4 @@ Tiền dùng `BigDecimal`, cột `DECIMAL(12,2)`; ứng dụng cần thống nh�
 - Chuyển trạng thái đơn, vé, chuyến và thanh toán theo nghiệp vụ; hết hạn giữ chỗ cần giải phóng vé. Callback thanh toán cần idempotent và xác thực trước khi xác nhận đơn.
 - Dùng DTO cho API để kiểm soát dữ liệu trả về và tránh truy cập proxy LAZY ngoài transaction.
 
-Project hiện chưa cấu hình datasource trong `application.properties`; cần cấu hình MySQL trước khi chạy ứng dụng hoặc integration test với cơ sở dữ liệu.
+Datasource MySQL được cấu hình trong `application.properties` và hỗ trợ các biến môi trường `DB_URL`, `DB_USERNAME`, và `DB_PASSWORD`. Cấu hình riêng cho từng môi trường trước khi chạy ứng dụng; không đưa thông tin xác thực vào Git.

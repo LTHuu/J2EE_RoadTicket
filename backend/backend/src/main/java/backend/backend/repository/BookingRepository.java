@@ -18,6 +18,12 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT b FROM Booking b WHERE b.id = :id")
     Optional<Booking> findByIdWithLock(@Param("id") Long id);
+    Optional<Booking> findByBookingCode(String bookingCode);
+
+    // Khóa booking khi xử lý callback để tránh hai IPN đồng thời xác nhận hai lần.
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT b FROM Booking b WHERE b.bookingCode = :code")
+    Optional<Booking> findByBookingCodeWithLock(@Param("code") String code);
 
     @Query("""
         SELECT b FROM Booking b
