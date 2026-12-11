@@ -18,6 +18,10 @@ import backend.backend.entity.User;
 import backend.backend.enums.AuthProvider;
 import backend.backend.enums.UserRole;
 import backend.backend.mapper.UserMapper;
+import backend.backend.repository.BookingRepository;
+import backend.backend.repository.EmailVerificationTokenRepository;
+import backend.backend.repository.PasswordChangeTokenRepository;
+import backend.backend.repository.UBComRepository;
 import backend.backend.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 
@@ -29,6 +33,10 @@ public class UserService {
     private final UserRepository userRepository;
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
+    private final EmailVerificationTokenRepository emailVerificationTokenRepository;
+    private final PasswordChangeTokenRepository passwordChangeTokenRepository;
+    private final UBComRepository ubComRepository;
+    private final BookingRepository bookingRepository;
 
     @Transactional(readOnly = true)
     public List<UserDTO> getAllUsers() {
@@ -125,6 +133,12 @@ public class UserService {
         if (existingUser == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found");
         }
+
+        // Remove rows that reference the user; keep bookings but detach them.
+        emailVerificationTokenRepository.deleteAllByUserId(id);
+        passwordChangeTokenRepository.deleteAllByUserId(id);
+        ubComRepository.deleteAllByUserId(id);
+        bookingRepository.detachUser(id);
 
         userRepository.delete(existingUser);
     }

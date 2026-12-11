@@ -1,5 +1,6 @@
 package backend.backend.repository;
 
+import org.springframework.data.jpa.repository.Modifying;
 import backend.backend.entity.User_BusCom;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -44,4 +45,8 @@ public interface UBComRepository extends JpaRepository<User_BusCom, Long> {
             @Param("busCompanyId") Long busCompanyId,
             @Param("position") StaffPosition position,
             @Param("active") Boolean active);
+
+    @Modifying
+    @Query("DELETE FROM User_BusCom ub WHERE ub.user.id = :userId")
+    void deleteAllByUserId(@Param("userId") Long userId);
 }
