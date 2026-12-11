@@ -1,5 +1,6 @@
 package backend.backend.repository;
 
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
@@ -31,4 +32,8 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
         AND b.expiresAt > :now
     """)
     List<Booking> findAvailableBookings(LocalDateTime now);
+
+    @Modifying
+    @Query("UPDATE Booking b SET b.user = NULL WHERE b.user.id = :userId")
+    void detachUser(@Param("userId") Long userId);
 }
