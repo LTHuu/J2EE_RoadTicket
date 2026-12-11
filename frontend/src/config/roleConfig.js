@@ -14,7 +14,6 @@ export const roleConfig = {
         { label: "Giới thiệu", path: "/about" },
       ],
       showLogin: true,
-      showTicketLookup: true,
     },
     footer: {
       visible: true,
@@ -38,7 +37,6 @@ export const roleConfig = {
         { label: "Vé của tôi", path: "/my-tickets" },
       ],
       showLogin: false,
-      showTicketLookup: true,
     },
     footer: {
       visible: true,
