@@ -24,6 +24,7 @@ import backend.backend.enums.BookingStatus;
 import backend.backend.enums.TicketStatus;
 import backend.backend.enums.UserRole;
 import backend.backend.repository.BookingRepository;
+import backend.backend.repository.PaymentRepository;
 import backend.backend.repository.PassengerRepository;
 import backend.backend.repository.UserRepository;
 import backend.backend.repository.TicketRepository;
@@ -42,6 +43,7 @@ import lombok.RequiredArgsConstructor;
 @Transactional
 public class BookingService {
     private final BookingRepository bookingRepository;
+    private final PaymentRepository paymentRepository;
     private final PassengerRepository passengerRepository;
     private final UserRepository userRepository;
     private final TicketService ticketService;
@@ -55,8 +57,7 @@ public class BookingService {
                 .stream()
                 .map(b -> new ComboboxResponse(
                         b.getId().toString(),
-                        b.getBookingCode() + " - " + b.getContactName()
-                ))
+                        b.getBookingCode() + " - " + b.getContactName()))
                 .toList();
     }
 
@@ -67,6 +68,8 @@ public class BookingService {
                 .toList();
     }
 
+    // Chỉ chủ booking mới được hủy. Booking đã hủy/hết hạn là thao tác lặp an toàn;
+    // booking đã xác nhận phải đi theo quy trình hủy riêng.
     public void cancelMyBooking(Long userId, Long bookingId) {
         Booking booking = bookingRepository.findById(bookingId)
                 .orElseThrow(() -> new ResponseStatusException(
@@ -93,6 +96,8 @@ public class BookingService {
     }
 
     @Scheduled(fixedDelay = 60000)
+    // Job định kỳ giải phóng các booking PENDING quá hạn để ghế có thể được đặt
+    // lại.
     public void expirePendingBookings() {
         LocalDateTime now = LocalDateTime.now();
         bookingRepository.findAll().stream()
@@ -117,6 +122,10 @@ public class BookingService {
         item.put("createdAt", booking.getCreatedAt());
         item.put("expiresAt", booking.getExpiresAt());
         item.put("totalAmount", booking.getTotalAmount());
+        item.put("paymentStatus", paymentRepository
+                .findFirstByBooking_IdOrderByCreatedAtDesc(booking.getId())
+                .map(payment -> payment.getStatus().name())
+                .orElse(null));
         item.put("tickets", ticketRepository.findAllByBooking_Id(booking.getId()).stream()
                 .map(this::toBookingTicketMap)
                 .toList());
@@ -139,6 +148,8 @@ public class BookingService {
         return item;
     }
 
+    // Checkout tạo booking giữ chỗ cùng các vé trong transaction. Giá lấy từ
+    // chuyến ở database; không tin giá do frontend gửi lên.
     public CheckoutResponseDTO checkout(CheckoutRequestDTO request, Long userId) {
         if (request.getSeatCount() == null || request.getSeatCount() < 1) {
             throw new ResponseStatusException(
@@ -170,8 +181,7 @@ public class BookingService {
             }
         }
 
-        List<Seat> availableSeats =
-                seatService.getAvailableSeatEntities(request.getTripId());
+        List<Seat> availableSeats = seatService.getAvailableSeatEntities(request.getTripId());
         if (availableSeats.size() < request.getSeatCount()) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,

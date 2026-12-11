@@ -52,6 +52,7 @@ export default function App() {
     setSession(null);
   }
 
+  // Đây là lớp chặn route ở giao diện; backend vẫn phải tự kiểm tra quyền API.
   function AdminRoute({ children }) {
     return user?.role === "ADMIN" ? children : <Navigate to="/" replace />;
   }

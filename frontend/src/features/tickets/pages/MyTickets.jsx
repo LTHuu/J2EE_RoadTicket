@@ -104,6 +104,16 @@ export default function MyTicketsPage() {
     loadBookings();
   }, []);
 
+  useEffect(() => {
+    const refreshBookings = () => loadBookings(false);
+    window.addEventListener("focus", refreshBookings);
+    window.addEventListener("pageshow", refreshBookings);
+    return () => {
+      window.removeEventListener("focus", refreshBookings);
+      window.removeEventListener("pageshow", refreshBookings);
+    };
+  }, []);
+
   const filteredBookings = useMemo(() => {
     const normalizedKeyword = keyword.trim().toLocaleLowerCase("vi");
     return bookings.filter(
@@ -264,6 +274,9 @@ export default function MyTicketsPage() {
               const tickets = booking.tickets || [];
               const mainTicket = tickets[0];
               const isActioning = actioningBookingId === booking.id;
+              const ticketsConfirmed = tickets.length > 0 && tickets.every(
+                (ticket) => ["CONFIRMED", "USED"].includes(ticket.status),
+              );
 
               return (
                 <article className="my-booking-card" key={booking.id}>
@@ -340,7 +353,11 @@ export default function MyTicketsPage() {
                         {tickets.length} vé · {formatPrice(booking.totalAmount)}
                       </strong>
                     </div>
-                    {booking.status === "PENDING" ? (
+                    {booking.paymentStatus === "SUCCESS" || ticketsConfirmed ? (
+                      <p className="my-booking-confirmed-note">
+                        Vé đã được xác nhận. Lưu mã vé để đối chiếu khi lên xe.
+                      </p>
+                    ) : booking.status === "PENDING" ? (
                       <div className="my-booking-pending-actions">
                         <p>
                           Booking đang chờ thanh toán. Bạn có thể hoàn tất qua VNPAY

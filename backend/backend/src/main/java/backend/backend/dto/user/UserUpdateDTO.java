@@ -21,4 +21,7 @@ public class UserUpdateDTO {
     @NotBlank(message = "Email không được để trống")
     @Email(message = "Email không hợp lệ")
     private String email;
+
+    @Pattern(regexp = "^(?:$|.{8,72})$", message = "Password must be between 8 and 72 characters")
+    private String password;
 }

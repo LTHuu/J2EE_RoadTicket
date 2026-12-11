@@ -2,6 +2,7 @@ package backend.backend.service;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.ArrayList;
 import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
@@ -82,6 +83,33 @@ public class TicketService {
         return ticketMapper.toDTO(ticketRepository.save(ticket));
     }
 
+    public List<TicketDTO> confirmTicketsForBusCompanyUser(Long userId, List<Long> ticketIds) {
+        if (ticketIds == null || ticketIds.isEmpty() || ticketIds.contains(null)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Select at least one ticket");
+        }
+        List<Long> busCompanyIds = getActiveBusCompanyIds(userId);
+        if (busCompanyIds.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Ticket not found");
+        }
+
+        List<Ticket> tickets = new ArrayList<>();
+        for (Long ticketId : ticketIds.stream().distinct().toList()) {
+            Ticket ticket = ticketRepository.findByIdAndBusCompanyIds(ticketId, busCompanyIds)
+                    .orElseThrow(() -> new ResponseStatusException(
+                            HttpStatus.NOT_FOUND, "Ticket not found"));
+            if (ticket.getStatus() != TicketStatus.RESERVED) {
+                throw new ResponseStatusException(
+                        HttpStatus.CONFLICT, "Only reserved tickets can be confirmed");
+            }
+            tickets.add(ticket);
+        }
+
+        tickets.forEach(ticket -> ticket.setStatus(TicketStatus.CONFIRMED));
+        return ticketRepository.saveAll(tickets).stream()
+                .map(ticketMapper::toDTO)
+                .toList();
+    }
+
     @Transactional(readOnly = true)
     public List<TicketDTO> getTicketsByBookingId(Long bookingId) {
         return ticketRepository.findAllByBooking_Id(bookingId)
@@ -155,6 +183,8 @@ public class TicketService {
         ticketRepository.delete(findTicket(id));
     }
 
+    // Kiểm tra toàn bộ quan hệ và điều kiện nghiệp vụ trước khi gắn booking,
+    // chuyến, ghế, hành khách vào vé; đặc biệt ghế phải thuộc xe của chuyến.
     private void assignReferences(Ticket ticket, Long bookingId, Long tripId, Long seatId, Long passengerId) {
         Booking booking = bookingRepository.findById(bookingId)
                 .orElseThrow(() -> new ResponseStatusException(

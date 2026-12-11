@@ -42,6 +42,8 @@ export default function CompanyTicketManager() {
     ticketPrice: '320000',
   });
 
+  // Tải chuyến theo ngày và giữ chuyến đang chọn nếu nó vẫn còn trong kết quả;
+  // nếu không thì chọn chuyến đầu tiên để sơ đồ ghế tiếp tục có dữ liệu.
   const loadTrips = async () => {
     try {
       setLoading(true);
@@ -61,6 +63,7 @@ export default function CompanyTicketManager() {
     }
   };
 
+  // Sơ đồ ghế phụ thuộc chuyến đang chọn, vì vậy cần tải lại sau các thao tác vé.
   const loadSeatMap = async (tripId) => {
     if (!tripId) return;
     try {
@@ -133,6 +136,8 @@ export default function CompanyTicketManager() {
     });
   };
 
+  // Các thao tác ghi đều đồng bộ lại sơ đồ ghế (và danh sách chuyến khi số vé
+  // thay đổi) để giao diện phản ánh trạng thái mới từ backend.
   const handleAssignSubmit = async (e) => {
     e.preventDefault();
     try {

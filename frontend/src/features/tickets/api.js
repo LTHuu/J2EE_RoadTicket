@@ -101,3 +101,10 @@ export function updateBusCompanyTicketStatus(ticketId, status) {
     body: JSON.stringify({ status }),
   });
 }
+
+export function bulkConfirmBusCompanyTickets(ticketIds) {
+  return request("/api/bus-company/tickets/bulk-confirm", {
+    method: "PUT",
+    body: JSON.stringify(ticketIds),
+  });
+}

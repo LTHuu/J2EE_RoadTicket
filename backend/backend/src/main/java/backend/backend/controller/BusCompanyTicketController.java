@@ -50,6 +50,14 @@ public class BusCompanyTicketController {
                 getUserId(jwt), ticketId, dto.getStatus()));
     }
 
+    @PutMapping("/bulk-confirm")
+    public ResponseEntity<List<TicketDTO>> confirmMyTickets(
+            @AuthenticationPrincipal Jwt jwt,
+            @RequestBody List<Long> ticketIds) {
+        return ResponseEntity.ok(
+                ticketService.confirmTicketsForBusCompanyUser(getUserId(jwt), ticketIds));
+    }
+
     private Long getUserId(Jwt jwt) {
         Object userIdClaim = jwt.getClaim("userId");
         if (!(userIdClaim instanceof Number userId)) {

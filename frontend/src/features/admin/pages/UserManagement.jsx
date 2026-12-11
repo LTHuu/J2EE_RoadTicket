@@ -70,7 +70,7 @@ export default function UserManagement() {
               { name: "email", label: "Email", type: "email", required: true },
               {
                 name: "password",
-                label: "Mật khẩu",
+                label: "Mật khẩu mới (để trống nếu không đổi)",
                 type: "password",
                 requiredOnCreate: true,
                 minLength: 8,
@@ -114,6 +114,7 @@ export default function UserManagement() {
                     username: form.username,
                     email: form.email,
                     phone: form.phone.trim() || null,
+                    ...(form.password ? { password: form.password } : {}),
                   }
             }
             extraActions={(item, setItems) => (

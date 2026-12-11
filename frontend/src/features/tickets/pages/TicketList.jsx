@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import {
   getAllTickets,
   getBusCompanyTickets,
+  bulkConfirmBusCompanyTickets,
   updateTicketStatus,
   updateBusCompanyTicketStatus,
   deleteTicket,
@@ -17,6 +18,8 @@ function TicketList({ role = "ADMIN" }) {
   const [error, setError] = useState("");
   const [keyword, setKeyword] = useState("");
   const [selectedTicket, setSelectedTicket] = useState(null);
+  const [selectedTicketIds, setSelectedTicketIds] = useState([]);
+  const [bulkConfirming, setBulkConfirming] = useState(false);
 
   // Fetch danh sách vé
   const fetchTickets = async () => {
@@ -28,6 +31,7 @@ function TicketList({ role = "ADMIN" }) {
         ? await getBusCompanyTickets()
         : await getAllTickets();
       setTickets(Array.isArray(data) ? data : []);
+      setSelectedTicketIds([]);
     } catch (err) {
       setError(err.message || "Không thể tải danh sách vé.");
     } finally {
@@ -43,7 +47,13 @@ function TicketList({ role = "ADMIN" }) {
   const filteredTickets = useMemo(() => {
     const search = keyword.trim().toLowerCase();
 
-    if (!search) return tickets;
+    if (!search) {
+      return [...tickets].sort((a, b) =>
+        isBusCompany
+          ? Number(b.status === "RESERVED") - Number(a.status === "RESERVED")
+          : 0,
+      );
+    }
 
     return tickets.filter((ticket) =>
       [
@@ -54,8 +64,12 @@ function TicketList({ role = "ADMIN" }) {
       ].some((value) =>
         String(value || "").toLowerCase().includes(search)
       )
+    ).sort((a, b) =>
+      isBusCompany
+        ? Number(b.status === "RESERVED") - Number(a.status === "RESERVED")
+        : 0,
     );
-  }, [tickets, keyword]);
+  }, [tickets, keyword, isBusCompany]);
 
   // Cập nhật trạng thái vé
   const handleStatusChange = async (ticket, newStatus) => {
@@ -77,12 +91,45 @@ function TicketList({ role = "ADMIN" }) {
             : item
         )
       );
+      setSelectedTicketIds((prev) => prev.filter((id) => id !== ticket.id));
 
       window.alert("Cập nhật trạng thái vé thành công!");
     } catch (err) {
       window.alert(
         err.message || "Không thể cập nhật trạng thái vé."
       );
+    }
+  };
+
+  const toggleTicketSelection = (ticketId) => {
+    setSelectedTicketIds((prev) => prev.includes(ticketId)
+      ? prev.filter((id) => id !== ticketId)
+      : [...prev, ticketId]);
+  };
+
+  const toggleAllReserved = (checked, reservedTickets) => {
+    const visibleIds = reservedTickets.map((ticket) => ticket.id);
+    setSelectedTicketIds((prev) => checked
+      ? [...new Set([...prev, ...visibleIds])]
+      : prev.filter((id) => !visibleIds.includes(id)));
+  };
+
+  const handleBulkConfirm = async () => {
+    if (selectedTicketIds.length === 0 || bulkConfirming) return;
+    if (!window.confirm(`Xác nhận ${selectedTicketIds.length} vé đã chọn?`)) return;
+
+    setBulkConfirming(true);
+    try {
+      const updatedTickets = await bulkConfirmBusCompanyTickets(selectedTicketIds);
+      const updatedById = new Map(updatedTickets.map((ticket) => [ticket.id, ticket]));
+      setTickets((prev) => prev.map((ticket) => updatedById.get(ticket.id) || ticket));
+      setSelectedTicketIds([]);
+      window.alert(`Đã xác nhận ${updatedTickets.length} vé.`);
+    } catch (err) {
+      window.alert(err.message || "Không thể xác nhận các vé đã chọn.");
+      fetchTickets();
+    } finally {
+      setBulkConfirming(false);
     }
   };
 
@@ -116,8 +163,10 @@ function TicketList({ role = "ADMIN" }) {
     <div className="ticket-page">
       <div className="ticket-page-header">
         <div>
-          <h1>Quản lý vé</h1>
-          <p>Quản lý thông tin và trạng thái vé xe.</p>
+          <h1>{isBusCompany ? "Vé nhà xe" : "Quản lý vé"}</h1>
+          <p>{isBusCompany
+            ? "Vé đã đặt đang chờ xác nhận được hiển thị đầu danh sách."
+            : "Quản lý thông tin và trạng thái vé xe."}</p>
         </div>
       </div>
 
@@ -156,11 +205,28 @@ function TicketList({ role = "ADMIN" }) {
               Hiển thị {filteredTickets.length} / {tickets.length} vé
             </div>
 
+            {isBusCompany && selectedTicketIds.length > 0 && (
+              <div className="ticket-bulk-actions">
+                <span>Đã chọn {selectedTicketIds.length} vé chờ xác nhận</span>
+                <button
+                  type="button"
+                  onClick={handleBulkConfirm}
+                  disabled={bulkConfirming}
+                >
+                  {bulkConfirming ? "Đang xác nhận..." : "Xác nhận vé đã chọn"}
+                </button>
+              </div>
+            )}
+
             <TicketTable
               tickets={filteredTickets}
               onView={handleView}
               onDelete={isBusCompany ? undefined : handleDelete}
               onStatusChange={handleStatusChange}
+              highlightReserved={isBusCompany}
+              selectedTicketIds={selectedTicketIds}
+              onToggleTicket={toggleTicketSelection}
+              onToggleAllReserved={toggleAllReserved}
             />
           </>
         )}

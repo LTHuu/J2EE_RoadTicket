@@ -30,6 +30,8 @@ public class PaymentService {
     private final VnpayService vnpayService;
 
     // Booking code là mã UUID trả cho khách sau checkout, đóng vai trò token sở hữu booking.
+    // Tạo giao dịch chờ thanh toán và URL VNPay. Mã booking được kiểm tra để
+    // khách không thể khởi tạo thanh toán cho đơn của người khác.
     @Transactional
     public Map<String, Object> createVnpayPayment(Long bookingId, String bookingCode, String ipAddress) {
         Booking booking = bookingRepository.findByIdWithLock(bookingId)

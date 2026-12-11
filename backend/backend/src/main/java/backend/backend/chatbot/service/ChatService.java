@@ -49,6 +49,8 @@ public class ChatService {
     }
 
     @Transactional(readOnly = true)
+    // Luồng chat kết hợp tài liệu hướng dẫn và tìm chuyến: model có thể gọi tool
+    // search_trips, backend tự truy vấn dữ liệu thật rồi gửi kết quả lại model.
     public ChatResponse chat(String userMessage) {
         if (apiKey == null || apiKey.isBlank()) {
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
@@ -120,6 +122,8 @@ public class ChatService {
         }
     }
 
+    // Tool này chạy truy vấn trên chuyến đang mở bán; các tiêu chí rỗng được bỏ
+    // qua, và chỉ trả tối đa 8 chuyến còn ghế.
     private List<Map<String, Object>> searchTrips(JsonNode args) {
         String departure = normalize(args.path("departure").asText(""));
         String arrival = normalize(args.path("arrival").asText(""));
@@ -166,6 +170,8 @@ public class ChatService {
         return item;
     }
 
+    // Tìm kiếm tài liệu kiểu đơn giản: chuẩn hóa thành tập từ, xếp theo số từ
+    // trùng và chỉ lấy tối đa 3 tài liệu làm ngữ cảnh cho model.
     private List<KnowledgeDocument> retrieve(String query) {
         Set<String> terms = terms(query);
         return knowledge.stream().map(doc -> Map.entry(doc, score(terms, terms(doc.content))))

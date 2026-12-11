@@ -116,6 +116,8 @@ public class CompanyOperationService {
         return busCompanyMapper.toDTO(busCompanyRepository.save(company));
     }
 
+    // Quyết định nhà xe mà tài khoản được thao tác. Với tài khoản BUSCOMPANY,
+    // companyId từ request chỉ được chấp nhận nếu trùng với nhà xe đã liên kết.
     private Long resolveCompanyId(String email, Long companyId) {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new ResponseStatusException(
@@ -177,6 +179,8 @@ public class CompanyOperationService {
         }).collect(Collectors.toList());
     }
 
+    // Ghép danh sách ghế của xe với vé còn hiệu lực của chuyến để mỗi ghế có
+    // trạng thái AVAILABLE hoặc thông tin vé/hành khách đang chiếm ghế.
     public List<SeatSlotDTO> getSeatMap(String email, Long companyId, Long tripId) {
         TripInfo trip = validateTripOwnership(email, companyId, tripId);
         List<Seat> seats = seatRepository.findActiveSeatsByVehicleId(trip.getVehicle().getId());
@@ -205,6 +209,8 @@ public class CompanyOperationService {
         }).collect(Collectors.toList());
     }
 
+    // Gán vé tại quầy trong một transaction: kiểm tra ghế đang bị giữ/bán trước,
+    // rồi mới tạo hành khách, booking đã xác nhận và vé tương ứng.
     @Transactional
     public void assignSeat(String email, Long companyId, Long tripId, CounterAssignSeatDTO req) {
         TripInfo trip = validateTripOwnership(email, companyId, tripId);
@@ -244,6 +250,8 @@ public class CompanyOperationService {
         ticketRepository.save(ticket);
     }
 
+    // Chuyển ghế cần kiểm tra quyền với chuyến và tình trạng ghế đích trong cùng
+    // transaction để không chuyển vào ghế đã có vé hiệu lực.
     @Transactional
     public void moveSeat(String email, Long companyId, Long ticketId, Long targetSeatId) {
         Ticket ticket = ticketRepository.findById(ticketId)
@@ -261,6 +269,7 @@ public class CompanyOperationService {
         ticketRepository.save(ticket);
     }
 
+    // Hủy bằng cách đổi trạng thái để giữ lịch sử vé; dữ liệu vé không bị xóa.
     @Transactional
     public void cancelTicket(String email, Long companyId, Long ticketId) {
         Ticket ticket = ticketRepository.findById(ticketId)
@@ -460,6 +469,8 @@ public class CompanyOperationService {
     }
 
     // Tạo chuyến xe mới cho nhà xe
+    // Tạo chuyến chỉ sau khi xác minh tuyến/xe thuộc nhà xe và đang hoạt động,
+    // đồng bộ ghế theo sức chứa, tính giờ đến, rồi loại trừ lịch xe bị trùng.
     @Transactional
     public void createTrip(String email, Long companyId, CreateTripDTO req) {
         Long resolvedCompanyId = resolveCompanyId(email, companyId);
@@ -489,6 +500,8 @@ public class CompanyOperationService {
         tripRepository.save(trip);
     }
 
+    // Khi sửa chuyến, loại chính chuyến hiện tại khỏi kiểm tra trùng lịch;
+    // nếu không, chuyến sẽ luôn bị coi là xung đột với chính nó.
     @Transactional
     public void updateTrip(String email, Long companyId, Long tripId, CreateTripDTO req) {
         TripInfo trip = validateTripOwnership(email, companyId, tripId);
@@ -666,6 +679,8 @@ public class CompanyOperationService {
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy tuyến đường"));
     }
 
+    // Thời gian đến được suy ra từ thời gian dự kiến của tuyến, không lấy giờ
+    // đến do client gửi lên làm dữ liệu quyết định.
     private LocalDateTime calculateArrivalTime(Route route, LocalDateTime departureTime) {
         Integer durationMinutes = route.getEstimatedDurationMinutes();
         if (durationMinutes == null || durationMinutes <= 0) {
@@ -682,6 +697,8 @@ public class CompanyOperationService {
         return arrivalTime;
     }
 
+    // Hai chuyến xung đột khi khoảng thời gian của chúng giao nhau; chuyến hủy
+    // được bỏ qua và excludedTripId dùng khi cập nhật một chuyến có sẵn.
     private void validateVehicleSchedule(
             Long vehicleId,
             LocalDateTime departureTime,

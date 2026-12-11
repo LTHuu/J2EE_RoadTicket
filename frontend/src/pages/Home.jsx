@@ -89,6 +89,8 @@ export default function HomePage() {
   const [startingPayment, setStartingPayment] = useState(false);
   const checkoutRef = useRef(null);
 
+  // Chặn cập nhật state nếu component đã unmount trong lúc request danh sách
+  // chuyến đang chạy.
   useEffect(() => {
     let active = true;
     getPublicTrips()
@@ -123,6 +125,8 @@ export default function HomePage() {
     }
   }, [selectedTrip]);
 
+  // Lọc phía trình duyệt theo điểm đi/đến và ngày; useMemo tránh lọc lại nếu
+  // dữ liệu chuyến và các tiêu chí không đổi.
   const filteredTrips = useMemo(() => {
     const normalizedOrigin = origin.trim().toLocaleLowerCase("vi");
     const normalizedDestination = destination.trim().toLocaleLowerCase("vi");
@@ -138,6 +142,7 @@ export default function HomePage() {
     });
   }, [destination, origin, travelDate, trips]);
 
+  // Chọn chuyến sẽ xóa lựa chọn cũ rồi tải song song ghế trống và điểm đón.
   async function chooseTrip(trip) {
     setSelectedTrip(trip);
     setSeatCount(1);
@@ -171,6 +176,8 @@ export default function HomePage() {
     setPassenger((current) => ({ ...current, [name]: value }));
   }
 
+  // Gửi yêu cầu giữ chỗ. Nếu ghế vừa bị khách khác đặt, tải lại sơ đồ ghế để
+  // người dùng chọn số lượng phù hợp với tình trạng mới.
   async function submitBooking(event) {
     event.preventDefault();
     if (

@@ -28,6 +28,8 @@ public class VnpayService {
         this.properties = properties;
     }
 
+    // Tạo query theo quy tắc VNPay và ký toàn bộ tham số bằng secret phía server;
+    // không đưa secret hoặc chữ ký sang frontend để tự tạo URL.
     public String createPaymentUrl(String txnRef, BigDecimal amount, String bookingCode,
             String ipAddress, LocalDateTime bookingExpiry) {
         requireConfigured();

@@ -22,6 +22,8 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 @EnableConfigurationProperties(CorsProperties.class)
 public class SecurityConfig {
 
+    // Quy định endpoint công khai, endpoint cần đăng nhập và các vai trò được
+    // phép gọi API. JWT filter chuyển role trong token thành quyền Spring Security.
     @Bean
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http) throws Exception {

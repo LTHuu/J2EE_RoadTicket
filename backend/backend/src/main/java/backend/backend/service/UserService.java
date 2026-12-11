@@ -108,6 +108,10 @@ public class UserService {
         existingUser.setUsername(username);
         existingUser.setEmail(email);
         existingUser.setPhone(phone);
+        if (dto.getPassword() != null && !dto.getPassword().isBlank()) {
+            existingUser.setPassword(passwordEncoder.encode(dto.getPassword()));
+            passwordChangeTokenRepository.deleteAllByUserId(id);
+        }
 
         User updatedUser = userRepository.save(existingUser);
 
