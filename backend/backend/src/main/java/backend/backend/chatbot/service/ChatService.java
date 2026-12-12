@@ -25,7 +25,8 @@ import java.util.stream.Collectors;
 @Service
 public class ChatService {
     private static final String TOOL_NAME = "search_trips";
-    private static final Set<String> STOP_WORDS = Set.of("toi", "di", "tu", "den", "vao", "ngay", "cho", "tim", "chuyen", "xe", "muon", "can", "co", "nao", "gi", "ve", "mot", "mai");
+    private static final Set<String> STOP_WORDS = Set.of("toi", "di", "tu", "den", "vao", "ngay", "cho", "tim",
+            "chuyen", "xe", "muon", "can", "co", "nao", "gi", "ve", "mot", "mai");
 
     private final TripInfoRepository tripRepository;
     private final SeatRepository seatRepository;
@@ -57,8 +58,9 @@ public class ChatService {
                     "Chatbot chưa được cấu hình Gemini API key (GEMINI_API_KEY).");
         }
         List<KnowledgeDocument> relevant = retrieve(userMessage);
-        String context = relevant.isEmpty() ? "Không tìm thấy nội dung phù hợp trong kho kiến thức." : relevant.stream()
-                .map(doc -> "[" + doc.name + "]\n" + doc.content).collect(Collectors.joining("\n\n"));
+        String context = relevant.isEmpty() ? "Không tìm thấy nội dung phù hợp trong kho kiến thức."
+                : relevant.stream()
+                        .map(doc -> "[" + doc.name + "]\n" + doc.content).collect(Collectors.joining("\n\n"));
 
         List<Map<String, Object>> messages = new ArrayList<>();
         messages.add(Map.of("role", "system", "content", "Bạn là trợ lý RoadTicket, trả lời bằng tiếng Việt. "
@@ -74,7 +76,8 @@ public class ChatService {
         if (calls.isArray() && !calls.isEmpty()) {
             messages.add(objectMapper.convertValue(assistant, Map.class));
             for (JsonNode call : calls) {
-                if (!TOOL_NAME.equals(call.path("function").path("name").asText())) continue;
+                if (!TOOL_NAME.equals(call.path("function").path("name").asText()))
+                    continue;
                 JsonNode args;
                 try {
                     args = objectMapper.readTree(call.path("function").path("arguments").asText("{}"));
@@ -91,7 +94,8 @@ public class ChatService {
                     relevant.stream().map(doc -> doc.name).toList());
         }
         String answer = assistant.path("content").asText("");
-        return new ChatResponse(answer.isBlank() ? "Mình chưa tìm được câu trả lời phù hợp. Bạn mô tả rõ hơn nhé." : answer,
+        return new ChatResponse(
+                answer.isBlank() ? "Mình chưa tìm được câu trả lời phù hợp. Bạn mô tả rõ hơn nhé." : answer,
                 foundTrips, relevant.stream().map(doc -> doc.name).toList());
     }
 
@@ -129,29 +133,39 @@ public class ChatService {
         String arrival = normalize(args.path("arrival").asText(""));
         LocalDate date = null;
         try {
-            if (!args.path("date").asText("").isBlank()) date = LocalDate.parse(args.path("date").asText());
-        } catch (Exception ignored) { }
-        if (departure.isBlank() && arrival.isBlank() && date == null) return List.of();
+            if (!args.path("date").asText("").isBlank())
+                date = LocalDate.parse(args.path("date").asText());
+        } catch (Exception ignored) {
+        }
+        if (departure.isBlank() && arrival.isBlank() && date == null)
+            return List.of();
         LocalDate requestedDate = date;
         LocalDateTime now = LocalDateTime.now();
         List<Map<String, Object>> results = new ArrayList<>();
         for (TripInfo trip : tripRepository.findAvailableTrips(now)) {
-            if (requestedDate != null && !trip.getDepartureTime().toLocalDate().equals(requestedDate)) continue;
-            if (!matches(normalize(trip.getRoute().getDepartureLocation()), departure)) continue;
-            if (!matches(normalize(trip.getRoute().getArrivalLocation()), arrival)) continue;
+            if (requestedDate != null && !trip.getDepartureTime().toLocalDate().equals(requestedDate))
+                continue;
+            if (!matches(normalize(trip.getRoute().getDepartureLocation()), departure))
+                continue;
+            if (!matches(normalize(trip.getRoute().getArrivalLocation()), arrival))
+                continue;
             int availableSeats = seatRepository.findAvailableSeats(trip.getVehicle().getId(), trip.getId(), now).size();
-            if (availableSeats == 0) continue;
+            if (availableSeats == 0)
+                continue;
             Map<String, Object> summary = tripSummary(trip);
             summary.put("availableSeats", availableSeats);
             results.add(summary);
-            if (results.size() == 8) break;
+            if (results.size() == 8)
+                break;
         }
         return results;
     }
 
     private boolean matches(String actual, String requested) {
-        if (requested.isBlank()) return true;
-        if (actual.contains(requested) || requested.contains(actual)) return true;
+        if (requested.isBlank())
+            return true;
+        if (actual.contains(requested) || requested.contains(actual))
+            return true;
         return Arrays.stream(requested.split(" ")).filter(token -> token.length() > 2)
                 .anyMatch(actual::contains);
     }
@@ -182,7 +196,9 @@ public class ChatService {
 
     private int score(Set<String> query, Set<String> document) {
         int score = 0;
-        for (String term : query) if (document.contains(term)) score++;
+        for (String term : query)
+            if (document.contains(term))
+                score++;
         return score;
     }
 
@@ -202,7 +218,8 @@ public class ChatService {
             Resource[] resources = new PathMatchingResourcePatternResolver().getResources("classpath*:knowledge/*.txt");
             List<KnowledgeDocument> docs = new ArrayList<>();
             for (Resource resource : resources) {
-                String content = new String(resource.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+                String content = new String(resource.getInputStream().readAllBytes(),
+                        java.nio.charset.StandardCharsets.UTF_8);
                 docs.add(new KnowledgeDocument(resource.getFilename(), content));
             }
             return List.copyOf(docs);
@@ -212,9 +229,11 @@ public class ChatService {
     }
 
     private String noAnswer(List<Map<String, Object>> trips) {
-        return trips.isEmpty() ? "Mình chưa tìm thấy chuyến phù hợp. Bạn thử cung cấp điểm đi, điểm đến hoặc ngày khởi hành nhé."
+        return trips.isEmpty()
+                ? "Mình chưa tìm thấy chuyến phù hợp. Bạn thử cung cấp điểm đi, điểm đến hoặc ngày khởi hành nhé."
                 : "Mình đã tìm thấy các chuyến phù hợp bên dưới.";
     }
 
-    private record KnowledgeDocument(String name, String content) { }
+    private record KnowledgeDocument(String name, String content) {
+    }
 }
