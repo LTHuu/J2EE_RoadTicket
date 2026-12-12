@@ -348,7 +348,11 @@
 
 .trip-card-action > strong { color: #16835d; font-size: 19px; }
 .trip-card-action button,
+.trip-card-action .trip-login-button,
 .checkout-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-height: 41px;
   padding: 0 16px;
   border: 0;
@@ -357,11 +361,15 @@
   color: #fff;
   font-size: 12px;
   font-weight: 800;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
   cursor: pointer;
   transition: background .16s, transform .16s;
 }
 
 .trip-card-action button:hover,
+.trip-card-action .trip-login-button:hover,
 .checkout-submit:hover:not(:disabled) { transform: translateY(-1px); background: #116d4d; }
 .booking-login-hint { color: #8d99a7; font-size: 10px; text-align: right; }
 

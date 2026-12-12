@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import {
   checkoutBooking,
   createVnpayPayment,
@@ -64,7 +64,7 @@ export default function HomePage() {
   const session = getAuthSession();
   const [searchParams] = useSearchParams();
   const routeSearch = searchParams.toString();
-  const canBook = !session || session.role === "CUSTOMER";
+  const canBook = session?.role === "CUSTOMER";
   const [trips, setTrips] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -446,6 +446,10 @@ export default function HomePage() {
                       <button type="button" onClick={() => chooseTrip(trip)}>
                         Đặt ghế
                       </button>
+                    ) : !session ? (
+                      <Link className="trip-login-button" to="/login">
+                        {"\u0110\u0103ng nh\u1eadp \u0111\u1ec3 \u0111\u1eb7t v\u00e9"}
+                      </Link>
                     ) : (
                       <span className="booking-login-hint">Dành cho khách hàng</span>
                     )}

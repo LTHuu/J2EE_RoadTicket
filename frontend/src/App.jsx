@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes, useNavigate } from "react-router-dom";
 import Navbar from "./shared/components/Navbar/Navbar.jsx";
 import HomePage from "./pages/Home.jsx";
 import GuidePage from "./pages/Guide.jsx";
@@ -36,6 +36,7 @@ import {
 } from "./features/auth/api.js";
 
 export default function App() {
+  const navigate = useNavigate();
   const [session, setSession] = useState(getAuthSession);
   const isStaff = ["STAFF", "DRIVER", "CONDUCTOR"].includes(session?.role);
   const isBusCompany = session?.role === "BUSCOMPANY";
@@ -50,6 +51,7 @@ export default function App() {
   function handleLogout() {
     clearAuthSession();
     setSession(null);
+    navigate("/", { replace: true });
   }
 
   // Đây là lớp chặn route ở giao diện; backend vẫn phải tự kiểm tra quyền API.
